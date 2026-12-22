@@ -1,11 +1,12 @@
 package app
 
 import (
+	"fmt"
 	"io"
 	"os"
 
-	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/command"
+	"github.com/IrishBruse/agent-board/internal/project"
 )
 
 // RunCLI runs board subcommands without starting the desktop window.
@@ -23,9 +24,33 @@ func runCLI(args []string, out io.Writer) error {
 	if len(args) == 0 {
 		return command.Usage()
 	}
-	store := board.NewMemoryStore()
-	if err := command.Run(args, store, out); err != nil {
+	store, _, _, err := openBoard()
+	if err != nil {
 		return err
 	}
-	return nil
+	return command.Run(args, store, out)
+}
+
+// RunTickets handles repo ticket-directory commands without the desktop lock.
+func RunTickets(args []string) error {
+	return runTickets(args, os.Stdout)
+}
+
+func runTickets(args []string, out io.Writer) error {
+	if len(args) != 1 || args[0] != "init" {
+		return fmt.Errorf("usage: agent-board tickets init")
+	}
+	root, err := project.ResolveRoot("")
+	if err != nil {
+		return err
+	}
+	p, err := project.Open(root)
+	if err != nil {
+		return err
+	}
+	if err := p.InitTickets(); err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(out, "Tickets directory %s\n", p.TicketsDir())
+	return err
 }

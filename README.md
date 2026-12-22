@@ -33,14 +33,16 @@ The same `agent-board` binary handles shell commands.
 See [docs/cli.md](docs/cli.md) for the command reference, [docs/sync.md](docs/sync.md) for reviewing a remote push, and [docs/connectors/](docs/connectors/README.md) for Jira and GitHub.
 
 ```sh
+agent-board tickets init
+agent-board create "Store data in XDG directories"
 agent-board list
-agent-board move SCRUM-8 "In Review"
+agent-board move AGENT-1 "In Review"
 agent-board skills get core
 ```
 
 When Agent Board is already running, the command is forwarded to its process and the board updates in place.
 Statuses are `To Do`, `In Progress`, `In Review`, and `Done` (hyphens are accepted in place of spaces).
-The current board uses an in-memory store, so CLI changes last only for the lifetime of the running app.
+After `agent-board tickets init`, local cards live as frontmatter markdown in `tickets/` and stay in git with the repo.
 
 ## Project structure
 

@@ -63,5 +63,5 @@ update-screenshots:
 # Exercise CLI forwarding and board updates against a running dev app.
 check:
     go run ./cmd/agent-board list
-    go run ./cmd/agent-board move SCRUM-8 "In Review"
+    go run ./cmd/agent-board move AGENT-3 "In Review"
     go run ./cmd/agent-board list

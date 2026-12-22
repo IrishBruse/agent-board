@@ -2,7 +2,9 @@
 
 <!-- Embedded at cmd/agent-board/referencedoc/cli.md — run `just sync-cli-doc` after edits. -->
 
-The `agent-board` command lists work items and moves them between Kanban columns. It uses the same status names as the Agent Board desktop app. With no subcommands, it opens the desktop window.
+The `agent-board` command lists work items, creates and edits them, and moves them between Kanban columns.
+It uses the same status names as the Agent Board desktop app.
+With no subcommands, it opens the desktop window.
 
 ## Run the CLI
 
@@ -10,11 +12,14 @@ From this repository:
 
 ```sh
 just install
+agent-board tickets init
+agent-board create --label plan "Store data in XDG directories"
 agent-board list
-agent-board move SCRUM-8 "In Review"
+agent-board move AGENT-1 "In Review"
 ```
 
-`just install` puts `agent-board` on `PATH`. Live-reload the desktop app with `just dev`.
+`just install` puts `agent-board` on `PATH`.
+Live-reload the desktop app with `just dev`.
 
 ## Commands
 
@@ -27,11 +32,40 @@ KEY     STATUS       TITLE
 SCRUM-8 In Progress  Add MCP
 ```
 
-No flags. Exit code 0 on success.
+No flags.
+Exit code 0 on success.
+
+### `agent-board tickets init`
+
+Creates `tickets/` in the current git repo.
+After that, local cards are frontmatter markdown files named `<KEY>.md`.
+The CLI writes those files on `create`, `edit`, and `move`.
+
+### `agent-board show <key>`
+
+Prints key, status, title, labels, and the markdown body.
+
+### `agent-board create [--status <status>] [--body <text>] [--label <name>] <title>`
+
+Creates a card.
+Status defaults to `To Do`.
+Repeat `--label` for more than one label.
+`--body -` reads the body from stdin.
+Prints `Created <KEY>`.
+
+### `agent-board edit`
+
+```text
+agent-board edit <key> [--title <text>] [--status <status>] [--body <text>] [--label <name>]
+```
+
+Updates fields on an existing card.
+Repeat `--label` to replace the label list.
 
 ### `agent-board move <key> <status>`
 
-Changes the column for `key`. Prints one line:
+Changes the column for `key`.
+Prints one line:
 
 ```text
 Moved SCRUM-8 to In Review
@@ -54,22 +88,29 @@ Lists agent guides embedded in the `agent-board` binary.
 
 ### `agent-board skills get <name>`
 
-Prints one guide. Names come from `agent-board skills list`. Use `reference` for this document.
+Prints one guide.
+Names come from `agent-board skills list`.
+Use `reference` for this document.
 
 ### `agent-board skills install [dir]`
 
-In the agent-board repository, symlinks `.agents/skills/agent-board` to `cmd/agent-board/skills/core` so harnesses read the same guide as `skills get core`. Optional `dir` is the repo root (default: current directory).
+In the agent-board repository, symlinks `.agents/skills/agent-board` to `cmd/agent-board/skills/core` so harnesses read the same guide as `skills get core`.
+Optional `dir` is the repo root (default: current directory).
 
 ### `agent-board sync`
 
-Operates on `.agent-board/` in the current directory. It does not forward to a running desktop process. Sync workflow: [How to review a remote push](sync.md). Connectors: [Jira](connectors/jira.md), [GitHub](connectors/github.md).
+Operates on `.agent-board/` in the current directory.
+It does not forward to a running desktop process.
+Sync workflow: [How to review a remote push](sync.md).
+Connectors: [Jira](connectors/jira.md), [GitHub](connectors/github.md).
 
 | Command | Effect |
 | --- | --- |
 | `sync init file <path>` | Writes `remote.json` for a JSON file snapshot (local testing). Jira and GitHub: **Push…** in Agent Board |
 | `sync status` | Prints the push plan. Create rows are marked `IRREVERSIBLE`. Does not send it |
 
-`sync fetch`, `sync pull`, and `sync push` exit with an error. Fetch, pull, and push run from **Push…** in the Agent Board window.
+`sync fetch`, `sync pull`, and `sync push` exit with an error.
+Fetch, pull, and push run from **Push…** in the Agent Board window.
 
 ### `agent-board version`
 
@@ -77,11 +118,13 @@ Prints the module version and VCS revision when the binary was built with versio
 
 ## Forwarding to a running app
 
-Agent Board registers a single-instance lock under the name `AgentBoard`. When the desktop app is already running, a later `agent-board list` or `agent-board move` process forwards its arguments to the first process and exits. The first process runs the command against its in-memory store and refreshes the board view.
+Agent Board registers a single-instance lock under the name `AgentBoard`.
+When the desktop app is already running, a later `agent-board list` or `agent-board move` process forwards its arguments to the first process and exits.
+The first process runs the command against its in-memory store and refreshes the board view.
 
-When no instance is running, `agent-board` runs the command in a short-lived process with a fresh in-memory store. The command output is still valid, but nothing is saved after exit and no window opens.
+When no instance is running, `agent-board` opens the project for the current directory and writes the local store (`tickets/*.md` after `tickets init`, otherwise `board.json` under the XDG project directory).
 
-To change the board the user sees, start Agent Board before you run `agent-board move` (for example `just dev`, `just run`, or `agent-board` with no subcommands).
+When the window is running, start a matching build so forwarded `create`, `edit`, and `show` exist in that process.
 
 ## Exit codes
 
@@ -94,7 +137,8 @@ Errors print on stderr.
 
 ## Agents
 
-In this repository, `.agents/skills/agent-board` is a symlink to `cmd/agent-board/skills/core` (create or refresh with `agent-board skills install`). Agents read that file; it matches `agent-board skills get core`.
+In this repository, `.agents/skills/agent-board` is a symlink to `cmd/agent-board/skills/core` (create or refresh with `agent-board skills install`).
+Agents read that file; it matches `agent-board skills get core`.
 
 ```sh
 agent-board skills get core       # same guide as .agents/skills/agent-board/SKILL.md

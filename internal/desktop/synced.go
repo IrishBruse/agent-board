@@ -35,6 +35,16 @@ func (s *syncedStore) List() []board.Item {
 	return out
 }
 
+func (s *syncedStore) Get(key string) (board.Item, error) {
+	for _, item := range s.items {
+		if item.Key == key {
+			item.Labels = append([]string(nil), item.Labels...)
+			return item, nil
+		}
+	}
+	return board.Item{}, errNotFound(key)
+}
+
 func (s *syncedStore) Create(title string, status board.Status) (board.Item, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
@@ -53,6 +63,26 @@ func (s *syncedStore) Create(title string, status board.Status) (board.Item, err
 		Status: board.Status(card.Status),
 		Labels: append([]string(nil), card.Labels...),
 	}, nil
+}
+
+func (s *syncedStore) Update(item board.Item) error {
+	item.Title = strings.TrimSpace(item.Title)
+	if item.Title == "" {
+		return errors.New("title is required")
+	}
+	found := false
+	for i := range s.items {
+		if s.items[i].Key == item.Key {
+			item.Labels = append([]string(nil), item.Labels...)
+			s.items[i] = item
+			found = true
+			break
+		}
+	}
+	if !found {
+		return errNotFound(item.Key)
+	}
+	return s.save()
 }
 
 func (s *syncedStore) Move(key string, status board.Status) error {

@@ -49,7 +49,7 @@ They move onto the per-project store in [Keep remote sync inside the project dir
 
 ## Board tickets (this repo)
 
-Each plan above is tracked on the **agent-board** project board as `AGENT-1` … `AGENT-6` (label `plan`, body links back to the matching file here).
-Open Agent Board from this repository (`just run` or `agent-board` with no args) and select **agent-board** in the sidebar.
-
-Headless `agent-board list` still reads the in-memory sample board until [Route `board` commands by the caller's directory](cli-routing.md) lands (`AGENT-3`).
+Each plan above is a card on the **agent-board** project.
+Cards live as frontmatter markdown in `tickets/`.
+Create and change them with `agent-board`, not by editing those files.
+See the board-tickets rule in `AGENTS.md`.

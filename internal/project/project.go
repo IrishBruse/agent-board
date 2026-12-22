@@ -37,7 +37,21 @@ type Project struct {
 func (p *Project) Dir() string { return p.dir }
 
 // BoardPath is the local board file when no remote is linked.
-func (p *Project) BoardPath() string { return filepath.Join(p.dir, "board.json")}
+func (p *Project) BoardPath() string { return filepath.Join(p.dir, "board.json") }
+
+// TicketsDir is the repo directory for frontmatter markdown tickets.
+func (p *Project) TicketsDir() string { return filepath.Join(p.Root, "tickets") }
+
+// HasTicketFiles reports whether the repo tickets directory exists.
+func (p *Project) HasTicketFiles() bool {
+	st, err := os.Stat(p.TicketsDir())
+	return err == nil && st.IsDir()
+}
+
+// InitTickets creates the repo tickets directory.
+func (p *Project) InitTickets() error {
+	return os.MkdirAll(p.TicketsDir(), 0o755)
+}
 
 // Open finds or creates the project for root.
 func Open(root string) (*Project, error) {

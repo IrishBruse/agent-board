@@ -5,13 +5,14 @@ description: List and move work items on the Agent Board Kanban from the shell. 
 
 # agent-board
 
-CLI for the Agent Board Kanban. Status columns match the desktop app.
+CLI for the Agent Board Kanban.
+Status columns match the desktop app.
 
 ## When to use
 
-Typical requests: list cards, read a key's status, move SCRUM-8 to In Review, sync agent work with the board the user sees.
+Typical requests: list cards, create a ticket, read a key, move AGENT-3 to In Review, sync agent work with the board the user sees.
 
-Prefer `agent-board` over dragging in the UI when you already know the key and target column.
+Prefer `agent-board` over dragging in the UI and over editing `tickets/*.md` by hand.
 
 ## Start here
 
@@ -30,10 +31,13 @@ agent-board skills get reference # full command reference (docs/cli.md)
 
 ## The usual loop
 
-1. `agent-board list` - tab-separated KEY, STATUS, TITLE.
-2. Pick the row you need, or confirm the key the user gave you.
-3. `agent-board move <key> <status>` - status is `To Do`, `In Progress`, `In Review`, or `Done` (hyphens instead of spaces are fine).
+1. `agent-board tickets init` once per repo that should keep cards in git.
+2. `agent-board list` - tab-separated KEY, STATUS, TITLE.
+3. `agent-board create`, `show`, `edit`, or `move` as needed.
+   Status is `To Do`, `In Progress`, `In Review`, or `Done` (hyphens instead of spaces are fine).
 4. `agent-board list` again when you want to verify.
+
+If a ticket operation is missing, extend the CLI and the app, then run the new command.
 
 When Agent Board is already open, the desktop window refreshes after a forwarded command.
 
@@ -42,25 +46,34 @@ When Agent Board is already open, the desktop window refreshes after a forwarded
 | Situation | What happens |
 | --- | --- |
 | Agent Board window running | `agent-board` forwards to it, the live board updates. |
-| Nothing running | `agent-board` uses a one-off in-memory copy, output is correct but nothing persists and the UI does not open. |
+| Nothing running | `agent-board` opens the project for the current directory and writes `tickets/*.md` or the XDG `board.json`. |
 
-For changes the user should see, start Agent Board first (`just dev`, `just run`, or `agent-board` with no subcommands), then use `agent-board list` and `agent-board move`.
+For changes the user should see in an open window, start Agent Board first (`just dev`, `just run`, or `agent-board` with no subcommands), then use the CLI.
 
 ## Remote sync
 
-`agent-board sync status` prints the plan in `.agent-board/`. It does not send changes.
+`agent-board sync status` prints the plan in `.agent-board/`.
+It does not send changes.
 
-Fetch, pull, and push run only from **Push...** in the Agent Board window. Jira and GitHub setup is there too (**Connect**), not `agent-board sync init`. The user checks **I reviewed this plan** before **Push** enables. Do not try `agent-board sync push`. Jira uses `acli`; GitHub uses `gh` - not stored API tokens.
+Fetch, pull, and push run only from **Push...** in the Agent Board window.
+Jira and GitHub setup is there too (**Connect**), not `agent-board sync init`.
+The user checks **I reviewed this plan** before **Push** enables.
+Do not try `agent-board sync push`.
+Jira uses `acli`; GitHub uses `gh` - not stored API tokens.
 
-How-to: `docs/sync.md`. Connectors: `docs/connectors/jira.md`, `docs/connectors/github.md`. Command list: `agent-board skills get reference`.
+How-to: `docs/sync.md`.
+Connectors: `docs/connectors/jira.md`, `docs/connectors/github.md`.
+Command list: `agent-board skills get reference`.
 
 ## Errors you will see
 
-- `unknown command` - `list`, `move`, and `sync` exist today.
+- `unknown command` - `list`, `show`, `create`, `edit`, `move`, `tickets`, and `sync` exist today.
 - `unknown status` - use one of the four column names.
 - `work item not found` - check KEY with `agent-board list`.
 - `runs only in the Agent Board window` - fetch, pull, and push are not CLI commands.
 
 ## Desktop UI automation
 
-To read and drive the native window (snapshots, clicks, screenshots), use **agent-browser**: `agent-browser skills get core`, then `agent-browser skills get electron`. Agent Board setup: `.agents/skills/agent-board/references/desktop-ui.md`. Prefer `agent-board list`/`move` when you only need card state.
+To read and drive the native window (snapshots, clicks, screenshots), use **agent-browser**: `agent-browser skills get core`, then `agent-browser skills get electron`.
+Agent Board setup: `.agents/skills/agent-board/references/desktop-ui.md`.
+Prefer `agent-board list`/`move` when you only need card state.

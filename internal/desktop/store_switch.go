@@ -13,10 +13,15 @@ func NewStoreSwitch(store board.Store) *StoreSwitch {
 	return &StoreSwitch{inner: store}
 }
 
-func (s *StoreSwitch) List() []board.Item  { return s.inner.List() }
+func (s *StoreSwitch) List() []board.Item { return s.inner.List() }
+
+func (s *StoreSwitch) Get(key string) (board.Item, error) { return s.inner.Get(key) }
+
 func (s *StoreSwitch) Create(title string, status board.Status) (board.Item, error) {
 	return s.inner.Create(title, status)
 }
+
+func (s *StoreSwitch) Update(item board.Item) error { return s.inner.Update(item) }
 
 func (s *StoreSwitch) Move(key string, status board.Status) error {
 	return s.inner.Move(key, status)

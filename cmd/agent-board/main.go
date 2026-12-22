@@ -42,6 +42,12 @@ func main() {
 		}
 		return
 	}
+	if len(args) >= 1 && args[0] == "tickets" {
+		if err := app.RunTickets(args[1:]); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if len(args) > 0 {
 		if err := app.RunCLI(args); err != nil {
 			log.Fatal(err)

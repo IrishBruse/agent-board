@@ -1,12 +1,12 @@
 package desktop
 
 import (
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/markdown"
 	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
 	"github.com/IrishBruse/agent-board/internal/syncboard/github"
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/markdown"
 )
 
 var ticketMarkdown = &markdown.Options{LoadImage: github.LoadIssueImage}
@@ -140,7 +140,7 @@ func findItem(items []board.Item, key string) board.Item {
 func localTicket(row board.Item) syncboard.Ticket {
 	body := row.Body
 	if body == "" {
-		body = "Connect a remote in Push… to load the full ticket from GitHub or Jira."
+		body = "No description."
 	}
 	return syncboard.Ticket{
 		Key:    row.Key,

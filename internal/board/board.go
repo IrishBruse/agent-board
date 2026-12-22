@@ -26,12 +26,38 @@ type Item struct {
 	Archived bool `json:",omitempty"`
 }
 
-// Store is the boundary shared by the UI and future command handlers.
+// Store is the boundary shared by the UI and command handlers.
 type Store interface {
 	List() []Item
+	Get(key string) (Item, error)
 	Create(title string, status Status) (Item, error)
+	Update(item Item) error
 	Move(key string, status Status) error
 	SetArchived(key string, archived bool) error
+}
+
+// ParseStatus maps a column name or hyphenated form to a Status.
+func ParseStatus(value string) (Status, bool) {
+	for _, status := range []Status{ToDo, InProgress, InReview, Done} {
+		if strings.EqualFold(value, string(status)) || strings.EqualFold(strings.ReplaceAll(value, "-", " "), string(status)) {
+			return status, true
+		}
+	}
+	return "", false
+}
+
+func cloneItem(item Item) Item {
+	item.Labels = append([]string(nil), item.Labels...)
+	return item
+}
+
+func findItem(items []Item, key string) (Item, int, error) {
+	for i, item := range items {
+		if item.Key == key {
+			return cloneItem(item), i, nil
+		}
+	}
+	return Item{}, -1, errors.New("work item not found: " + key)
 }
 
 type MemoryStore struct{ items []Item }
@@ -45,6 +71,11 @@ func (s *MemoryStore) List() []Item {
 		items[i].Labels = append([]string(nil), item.Labels...)
 	}
 	return items
+}
+
+func (s *MemoryStore) Get(key string) (Item, error) {
+	item, _, err := findItem(s.items, key)
+	return item, err
 }
 
 func (s *MemoryStore) Create(title string, status Status) (Item, error) {
@@ -70,6 +101,22 @@ func nextMemoryKey(items []Item) string {
 		}
 	}
 	return fmt.Sprintf("LOCAL-%d", max+1)
+}
+
+func (s *MemoryStore) Update(item Item) error {
+	_, i, err := findItem(s.items, item.Key)
+	if err != nil {
+		return err
+	}
+	item.Title = strings.TrimSpace(item.Title)
+	if item.Title == "" {
+		return errors.New("title is required")
+	}
+	if _, ok := ParseStatus(string(item.Status)); !ok {
+		return fmt.Errorf("unknown status %q", item.Status)
+	}
+	s.items[i] = cloneItem(item)
+	return nil
 }
 
 func (s *MemoryStore) Move(key string, status Status) error {

@@ -42,6 +42,11 @@ func (s *diskStore) List() []board.Item {
 	return out
 }
 
+func (s *diskStore) Get(key string) (board.Item, error) {
+	item, _, err := findDiskItem(s.List(), key)
+	return item, err
+}
+
 func (s *diskStore) Create(title string, status board.Status) (board.Item, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
@@ -66,6 +71,24 @@ func (s *diskStore) Create(title string, status board.Status) (board.Item, error
 		return board.Item{}, err
 	}
 	return item, nil
+}
+
+func (s *diskStore) Update(item board.Item) error {
+	item.Title = strings.TrimSpace(item.Title)
+	if item.Title == "" {
+		return errors.New("title is required")
+	}
+	if _, ok := board.ParseStatus(string(item.Status)); !ok {
+		return fmt.Errorf("unknown status %q", item.Status)
+	}
+	items := s.List()
+	_, i, err := findDiskItem(items, item.Key)
+	if err != nil {
+		return err
+	}
+	item.Labels = append([]string(nil), item.Labels...)
+	items[i] = item
+	return s.saveItems(items)
 }
 
 func (s *diskStore) Move(key string, status board.Status) error {
@@ -98,6 +121,16 @@ func (s *diskStore) SetArchived(key string, archived bool) error {
 		return errors.New("work item not found: " + key)
 	}
 	return s.saveItems(items)
+}
+
+func findDiskItem(items []board.Item, key string) (board.Item, int, error) {
+	for i, item := range items {
+		if item.Key == key {
+			item.Labels = append([]string(nil), item.Labels...)
+			return item, i, nil
+		}
+	}
+	return board.Item{}, -1, errors.New("work item not found: " + key)
 }
 
 func (s *diskStore) saveItems(items []board.Item) error {

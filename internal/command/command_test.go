@@ -1,0 +1,39 @@
+package command
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+
+	"github.com/IrishBruse/agent-board/internal/board"
+)
+
+func TestCreateShowEditMove(t *testing.T) {
+	store := board.NewMarkdownStore(t.TempDir(), "AGENT")
+	var out bytes.Buffer
+	if err := Run([]string{"create", "--status", "Done", "--label", "plan", "--body", "See docs/plans/storage.md", "Store data in XDG directories"}, store, &out); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(out.String()); got != "Created AGENT-1" {
+		t.Fatalf("create output %q", got)
+	}
+	out.Reset()
+	if err := Run([]string{"show", "AGENT-1"}, store, &out); err != nil {
+		t.Fatal(err)
+	}
+	show := out.String()
+	if !strings.Contains(show, "STATUS\tDone") || !strings.Contains(show, "See docs/plans/storage.md") {
+		t.Fatalf("show output %q", show)
+	}
+	out.Reset()
+	if err := Run([]string{"edit", "AGENT-1", "--status", "In Progress"}, store, &out); err != nil {
+		t.Fatal(err)
+	}
+	item, err := store.Get("AGENT-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.Status != board.InProgress || item.Body != "See docs/plans/storage.md" {
+		t.Fatalf("%+v", item)
+	}
+}
