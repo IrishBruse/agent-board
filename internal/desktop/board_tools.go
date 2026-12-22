@@ -4,24 +4,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/IrishBruse/agent-board/internal/board"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/IrishBruse/agent-board/internal/board"
 )
-
-func boardSearchPopover(anchor ui.Element, open *ui.Signal[bool], query *ui.Signal[string]) {
-	ui.Popover(anchor, open, func(panel ui.Element) {
-		panel.Style(s.Padding(12), s.Gap(8), s.Width(300))
-		ui.Text("Search work items").Style(s.FontSize(13), s.FontWeight(s.Medium))
-		ui.TextInput(query).Placeholder("Title, key, or label")
-		ui.Row().Style(s.Gap(8), s.Justify(s.End)).Children(func() {
-			ui.Button("Clear").OnClick(func() {
-				query.Set("")
-				open.Set(false)
-			})
-		})
-	})
-}
 
 func boardFilterPopover(anchor ui.Element, open *ui.Signal[bool], items *ui.Signal[[]board.Item], selected *ui.Signal[[]string]) {
 	ui.Popover(anchor, open, func(panel ui.Element) {

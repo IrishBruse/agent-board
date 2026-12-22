@@ -32,3 +32,17 @@ func TestMemoryStoreArchive(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMemoryStoreDelete(t *testing.T) {
+	s := NewMemoryStore()
+	before := len(s.List())
+	if err := s.Delete("SCRUM-37"); err != nil {
+		t.Fatal(err)
+	}
+	if len(s.List()) != before-1 {
+		t.Fatalf("list len %d want %d", len(s.List()), before-1)
+	}
+	if _, err := s.Get("SCRUM-37"); err == nil {
+		t.Fatal("Get should fail after delete")
+	}
+}

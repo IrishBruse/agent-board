@@ -5,7 +5,7 @@ description: Maintain Go applications using github.com/egoist/mygo, including UI
 
 # MyGo app maintenance
 
-Check the app's pinned MyGo version and existing conventions before changing APIs. Locate its source with `just mygo-module-dir` from the repository root; read `ui/doc.go` and relevant implementation comments. Read `docs/ui/migration.md` only for major-version upgrades, including minor-version bumps while on `0.x` (for example, `0.2.x` to `0.3.x`, or `1.x` to `2.x`). Confirm API availability against the pinned source.
+Check the app's pinned MyGo version and existing conventions before changing APIs. Locate its source with `the path from `just mygo-module-dir``; read `ui/doc.go` and relevant implementation comments. Read `docs/ui/migration.md` only for major-version upgrades, including minor-version bumps while on `0.x` (for example, `0.2.x` to `0.3.x`, or `1.x` to `2.x`). Confirm API availability against the pinned source.
 
 The native UI rules below apply where the app uses package `ui`; preserve a web app's frontend and typed Go/TypeScript bindings.
 
@@ -35,5 +35,5 @@ The native UI rules below apply where the app uses package `ui`; preserve a web 
 ## Verification
 
 - Reproduce UI failures with `ui.NewTester`: click, type and press shortcuts as a user would, advance its clock with `Advance` (never sleep; it starts at a fixed time, `time.Unix(1_000_000, 0)`, and every step adds a 16 ms frame), exercise elements disappearing and returning, and check that `tt.Untracked()` is empty (signals read once, outside any binding) and `tt.StaticEffects()` too (a `Watch` or `Effect` that read no signal, as one returning on a plain Go value first, never runs again).
-- Run targeted regression tests, `just vet` for signal reads outside bindings, elements made outside views and other native UI mistakes, and `just test`. Use race checks when changing shared state, and inspect rendered output or the native app with **agent-browser** (`agent-browser skills get electron`, plus `.agents/skills/agent-board/references/desktop-ui.md` for this app) when changing layout/platform behavior, respecting the user's verification preferences.
+- Run targeted regression tests, `just vet` for signal reads outside bindings, elements made outside views and other native UI mistakes, and `just test`. Use race checks when changing shared state, and inspect rendered output or the native app with **agent-browser** (`agent-browser skills get electron`, plus `.agents/skills/agent-board/references/desktop-ui.md` for Agent Board) when changing layout/platform behavior, respecting the user's verification preferences.
 - For upgrades, preview with `just migrate-ui`, apply with `just migrate-ui-write`, then work through the `// TODO(mygo 1.0)` comments it leaves (state to move into signals, `if`/`for` to turn into `ui.Show`/`ui.For`, removed APIs) and run `just vet`. Verify affected API/lifecycle assumptions against the new pinned source and rerun relevant UI tests. Report remaining platform-specific verification limits.

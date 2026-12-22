@@ -8,7 +8,8 @@ description: Write and change native modules of MyGo apps, Go interfaces impleme
 A native module is a Go package whose interfaces Swift, Kotlin, Rust or
 Zig implement. It is experimental: after upgrading MyGo, run `mygo native
 check` and follow the release notes, as the generated code and commands
-may change. Read `docs/native-modules.md` under the path from `just mygo-module-dir` for the whole contract; this is the loop.
+may change. Read `docs/native-modules.md` of the app's MyGo (`just mygo-module-dir`) for the whole contract; this is the
+loop.
 
 ## Make one
 
@@ -24,7 +25,7 @@ and views), Kotlin for Android's, and Rust or Zig for a crate or a C
 library on every desktop. A module may have several: iOS uses Swift when
 `Package.swift` names `.iOS`, Android Kotlin, macOS Swift when it names
 `.macOS` (or no platform), other platforms Rust, then Zig. Phones build
-modules with the app on that platform (see MyGo native module docs), and `just test`
+modules with the app (`mygo dev -platform ios|android`), and `just test`
 does not run there.
 
 ## The loop

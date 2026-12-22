@@ -1,6 +1,7 @@
 # GitHub connector
 
-The GitHub connector mirrors repository issues on the board. Columns are driven by issue labels, not GitHub Projects columns.
+The GitHub connector mirrors repository issues on the board.
+Columns are driven by issue labels, not GitHub Projects columns.
 
 ## Prerequisites
 
@@ -10,7 +11,8 @@ Install the [GitHub CLI](https://cli.github.com/) and log in once on the machine
 gh auth login
 ```
 
-Agent Board does not store a GitHub token. Every remote call is `gh …`.
+Agent Board does not store a GitHub token.
+Every remote call is `gh …`.
 
 ## Connect
 
@@ -20,7 +22,8 @@ Agent Board does not store a GitHub token. Every remote call is `gh …`.
 
 ## Fetch and columns
 
-**Fetch** runs `gh issue list --repo owner/repo --state all` (up to 200 issues) and writes `.agent-board/upstream.json`. It does not change the board.
+**Fetch** runs `gh issue list --repo owner/repo --state all` (up to 200 issues) and writes `upstream.json` in the project's XDG sync directory.
+It does not change the board.
 
 Each card key is the issue number with a `#` prefix (for example `#42`).
 
@@ -37,11 +40,13 @@ Create these labels on the repository if you rely on columns other than the defa
 - `In Review`
 - `Done`
 
-After **Pull into board**, drag cards or edit `.agent-board/working.json`. The next **Push…** plan lists creates, label or close transitions, and title edits.
+After **Pull into board**, drag cards or edit that directory's `working.json`.
+The next **Push…** plan lists creates, label or close transitions, and title edits.
 
 ## Push behavior
 
-Push runs only from **Push…** after you check **I reviewed this plan**. `agent-board sync push` does not send anything.
+Push runs only from **Push…** after you check **I reviewed this plan**.
+`agent-board sync push` does not send anything.
 
 | Plan action | What runs |
 | --- | --- |
@@ -50,10 +55,13 @@ Push runs only from **Push…** after you check **I reviewed this plan**. `agent
 | Transition to another column | `gh issue reopen` if needed, remove other column labels, `gh issue edit --add-label <column>` |
 | Retitle | `gh issue edit --title …` |
 
-A create opens a real issue. You cannot undo that create from Agent Board.
+A create opens a real issue.
+You cannot undo that create from Agent Board.
 
-When you move an open issue between columns, Agent Board removes the other column labels (`To Do`, `In Progress`, `In Review`, `Done`) and adds the label for the target column. Moving to **Done** closes the issue instead of relying on a **Done** label.
+When you move an open issue between columns, Agent Board removes the other column labels (`To Do`, `In Progress`, `In Review`, `Done`) and adds the label for the target column.
+Moving to **Done** closes the issue instead of relying on a **Done** label.
 
 ## Inspect from the CLI
 
-`agent-board sync status` prints the push plan without sending it. Opening a card loads `gh issue view <n> --repo … --json title,body,url,state,labels`.
+`agent-board sync status` prints the push plan without sending it.
+Opening a card loads `gh issue view <n> --repo … --json title,body,url,state,labels`.

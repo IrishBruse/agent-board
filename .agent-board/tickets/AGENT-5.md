@@ -1,7 +1,7 @@
 ---
 key: AGENT-5
 title: Open boards from a project list
-status: In Progress
+status: Done
 labels:
     - plan
 ---

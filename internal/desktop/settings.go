@@ -3,9 +3,9 @@ package desktop
 import (
 	"strings"
 
+	"github.com/IrishBruse/agent-board/internal/syncboard"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
 type ProjectSettings struct {

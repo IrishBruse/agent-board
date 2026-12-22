@@ -2,7 +2,7 @@ package desktop
 
 import (
 	"slices"
-	"strings"
+	"time"
 
 	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/project"
@@ -10,6 +10,8 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+
+const boardReloadEvery = 400 * time.Millisecond
 
 var columns = []board.Status{board.ToDo, board.InProgress, board.InReview, board.Done}
 
@@ -71,6 +73,8 @@ var columnIconButton = s.Of(
 	ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
 )
 
+var taskKindIconStyle = s.Of(s.FontSize(18), s.TextColor(s.Palette.TextMuted))
+
 var taskCard = s.Of(
 	s.Width(s.Fill),
 	s.Padding(12),
@@ -108,7 +112,7 @@ func BoardView(
 	registerRefresh func(func()),
 ) func() {
 	return func() {
-		items := ui.NewSignalFunc(store.List(), nil)
+		items := ui.NewSignalFunc(store.List(), itemsEqual)
 		boardQuery := ui.NewSignal("")
 		labelFilter := ui.NewSignalFunc([]string(nil), slices.Equal)
 		projectFilter := ui.NewSignal("")
@@ -119,6 +123,7 @@ func BoardView(
 			items.Set(store.List())
 		}
 		registerRefresh(refresh)
+		watchBoardStore(refresh)
 		reviewOpen := ui.NewSignal(false)
 		settingsOpen := ui.NewSignal(false)
 		pullNote := ui.NewSignal("")
@@ -143,20 +148,26 @@ func BoardView(
 		ui.Split(sidebarWidth, func() {
 			projectSidebar(activeProjectID, projects, projectFilter, onSelectProject, onAddProject)
 		}, func() {
-			ui.Column().Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Gap(16), s.MinWidth(0))).Children(func() {
-				ui.Dynamic(func() {
-					header(reviewOpen, settingsOpen, ws.Get(), projectTitle, remoteLinked, pullNote, refresh, boardQuery, labelFilter, items, createOpen, openCreate)
-					reviewDialog(reviewOpen, ws.Get(), linkRemote, refresh)
-					projectSettingsDialog(settingsOpen, ws.Get(), loadSettings, saveSettings, linkRemote, disconnectRemote)
-					ticketDialog(ticketOpen, ws.Get(), selectedKey, items, store, refresh)
-					createWorkItemDialog(createOpen, createStatus, store, refresh)
-				})
-				ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(14), s.Padding(16), s.Overflow(s.ScrollX))).Children(func() {
-					for _, column := range columns {
-						boardColumn(items, boardQuery, labelFilter, store, column, openTicket, openCreate)
-					}
-					ui.Box().Style(s.Of(s.Width(42), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-						ui.Icon(plusIcon).Style(s.FontSize(22), s.TextColor(s.Palette.TextMuted))
+			ui.Dynamic(func() {
+				if activeProjectID.Get() == "" {
+					projectListSurface(projects, onSelectProject, onAddProject)
+					return
+				}
+				ui.Column().Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Gap(16), s.MinWidth(0))).Children(func() {
+					ui.Dynamic(func() {
+						header(reviewOpen, settingsOpen, ws.Get(), projectTitle, remoteLinked, pullNote, refresh, boardQuery, labelFilter, items, projects, activeProjectID, onSelectProject, openTicket, createOpen, openCreate)
+						reviewDialog(reviewOpen, ws.Get(), linkRemote, refresh)
+						projectSettingsDialog(settingsOpen, ws.Get(), loadSettings, saveSettings, linkRemote, disconnectRemote)
+						ticketDialog(ticketOpen, ws.Get(), selectedKey, items, store, refresh)
+						createWorkItemDialog(createOpen, createStatus, store, refresh)
+					})
+					ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(14), s.Padding(16), s.Overflow(s.ScrollX))).Children(func() {
+						for _, column := range columns {
+							boardColumn(items, boardQuery, labelFilter, store, column, openTicket, openCreate)
+						}
+						ui.Box().Style(s.Of(s.Width(42), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+							ui.Icon(plusIcon).Style(s.FontSize(22), s.TextColor(s.Palette.TextMuted))
+						})
 					})
 				})
 			})
@@ -166,6 +177,35 @@ func BoardView(
 			SecondMin: 400,
 		}).Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background)))
 	}
+}
+
+func projectListSurface(
+	projects *ui.Signal[[]project.Meta],
+	onSelectProject func(string),
+	onAddProject func(),
+) {
+	ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Grow(1), s.Padding(40), s.Gap(20), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+		ui.Icon(boardIcon).Style(s.FontSize(40), s.TextColor(s.Palette.Accent))
+		ui.Text("Open a project").Style(s.FontSize(22), s.FontWeight(s.Bold))
+		ui.Text("Choose a project from the sidebar, or add a repository.").Style(s.FontSize(14), s.TextColor(s.Palette.TextMuted))
+		ui.Column().Style(s.Of(s.Width(420), s.MaxWidth(s.Fill), s.Gap(8), s.Padding(8, 0))).Children(func() {
+			ui.Dynamic(func() {
+				for _, row := range projects.Get() {
+					p := row
+					ui.ButtonBase().Label(p.Name).Style(sidebarProjectRow).OnClick(func() {
+						onSelectProject(p.ID)
+					}).Children(func() {
+						ui.Icon(folderIcon).Style(s.FontSize(17), s.TextColor(s.Palette.TextMuted))
+						ui.Column().Style(s.Of(s.Grow(1), s.Gap(2), s.MinWidth(0))).Children(func() {
+							ui.Text(p.Name).Style(s.FontSize(14), s.FontWeight(s.Medium), s.NoWrap(true))
+							ui.Text(p.Root).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
+						})
+					})
+				}
+			})
+			ui.Button("Add project").Style(toolbarPrimaryControl).OnClick(onAddProject)
+		})
+	})
 }
 
 func header(
@@ -179,46 +219,43 @@ func header(
 	boardQuery *ui.Signal[string],
 	labelFilter *ui.Signal[[]string],
 	items *ui.Signal[[]board.Item],
+	projects *ui.Signal[[]project.Meta],
+	activeProjectID *ui.Signal[string],
+	onSelectProject func(string),
+	openTicket func(board.Item),
 	createOpen *ui.Signal[bool],
 	openCreate func(board.Status),
 ) {
-	searchOpen := ui.NewSignal(false)
 	filterOpen := ui.NewSignal(false)
-	searchActive := ui.NewMemo(func() bool { return strings.TrimSpace(boardQuery.Get()) != "" })
 	filterActive := ui.NewMemo(func() bool { return len(labelFilter.Get()) > 0 })
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(0), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))).Children(func() {
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(68), s.Padding(16), s.Gap(10), s.Align(s.Center))).Children(func() {
-			ui.Icon(boardIcon).Style(s.FontSize(22), s.TextColor(s.Palette.Accent))
-			ui.Text(projectTitle).Style(s.FontSize(18), s.FontWeight(s.Bold))
-			ui.ButtonBase().Label("Project settings").Style(toolbarIconControl).OnClick(func() {
-				settingsOpen.Set(true)
-			}).Children(func() {
-				ui.Icon(settingsIcon).Style(toolbarIcon)
+			ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Center), s.Shrink(0), s.MinWidth(0))).Children(func() {
+				ui.Icon(boardIcon).Style(s.FontSize(22), s.TextColor(s.Palette.Accent))
+				ui.Text(projectTitle).Style(s.FontSize(18), s.FontWeight(s.Bold), s.NoWrap(true))
+				ui.ButtonBase().Label("Project settings").Style(toolbarIconControl).OnClick(func() {
+					settingsOpen.Set(true)
+				}).Children(func() {
+					ui.Icon(settingsIcon).Style(toolbarIcon)
+				})
+				ui.Dynamic(func() {
+					n := pullNote.Get()
+					if n == "" {
+						return
+					}
+					ui.Text(n).Style(s.Of(s.Padding(3, 8), s.Radius(999), s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.TextMuted), s.FontSize(13), s.MaxWidth(360), s.NoWrap(true)))
+				})
 			})
-			ui.Dynamic(func() {
-				n := pullNote.Get()
-				if n == "" {
-					return
-				}
-				ui.Text(n).Style(s.Of(s.Padding(3, 8), s.Radius(999), s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.TextMuted), s.FontSize(13), s.MaxWidth(360), s.NoWrap(true)))
+			ui.Box().Style(s.Of(s.Grow(1), s.MinWidth(120), s.MaxWidth(520), s.Padding(0, 12), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+				boardHeaderSearch(boardQuery, items, labelFilter, projects, activeProjectID, onSelectProject, openTicket)
 			})
-			ui.Spacer()
-			ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
+			ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Shrink(0))).Children(func() {
 				ui.Button("Pull").Style(toolbarControl).Disabled(func() bool {
 					return !remoteLinked.Get()
 				}).OnClick(func() {
 					runConnectorPull(ws, reloadBoard, pullNote.Set)
 				})
 				ui.Button("Push…").Style(toolbarControl).OnClick(func() { reviewOpen.Set(true) })
-				searchBtn := ui.ButtonBase().Label("Search").Style(toolbarIconControl, s.Dynamic(func() s.Attr {
-					if searchActive.Get() {
-						return s.Of(s.BorderColor(s.Palette.Accent), s.Background(s.Palette.SurfaceHover))
-					}
-					return s.Attr{}
-				})).OnClick(func() { searchOpen.Set(!searchOpen.Peek()) }).Children(func() {
-					ui.Icon(searchIcon).Style(toolbarIcon)
-				})
-				boardSearchPopover(searchBtn, searchOpen, boardQuery)
 				filterBtn := ui.ButtonBase().Label("Filter").Style(toolbarIconControl, s.Dynamic(func() s.Attr {
 					if filterActive.Get() {
 						return s.Of(s.BorderColor(s.Palette.Accent), s.Background(s.Palette.SurfaceHover))
@@ -247,7 +284,8 @@ func boardColumn(
 ) {
 	over := ui.NewSignal(false)
 	col := ui.Column().Style(
-		s.Grow(1), s.Shrink(1), s.Basis(0), s.MinWidth(0), s.Width(s.Fill), s.Height(s.Fill), s.Gap(12), s.Padding(12), s.Radius(12),
+		// Basis(0) so every column gets the same flex share instead of sizing to content.
+		s.Grow(1), s.Shrink(0), s.Basis(0), s.MinWidth(270), s.MaxWidth(430), s.Height(s.Fill), s.Gap(12), s.Padding(12), s.Radius(12),
 		// Keep the border width constant so the drag-over highlight doesn't
 		// change the column's outer size and move its neighbors.
 		s.Background(s.Palette.Surface), s.BorderWidth(2), s.BorderColor(s.Palette.Border),
@@ -307,8 +345,8 @@ func boardColumn(
 func card(item board.Item, openTicket func(board.Item)) {
 	row := item
 	ui.Column().Style(taskCard).Drag(item).OnClick(func() { openTicket(row) }).Children(func() {
-		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
-			ui.Text("#").Style(s.FontSize(13), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
+		ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
+			ui.Icon(taskKindIcon(item)).Style(taskKindIconStyle)
 			ui.Text(item.Key).Style(s.FontSize(13))
 		})
 		ui.Text(item.Title).Style(s.FontSize(16), s.FontWeight(s.Bold))
@@ -342,4 +380,42 @@ func statusIcon(column board.Status) *ui.SVG {
 	default:
 		return todoIcon
 	}
+}
+
+// watchBoardStore reloads the Kanban when the CLI or another process writes
+// tickets or board.json. `just dev` and the installed CLI use different
+// single-instance locks, so forwarded commands are not enough on their own.
+func watchBoardStore(refresh func()) {
+	c := ui.Current()
+	var cancel func()
+	var schedule func()
+	schedule = func() {
+		cancel = c.After(boardReloadEvery, func() {
+			refresh()
+			schedule()
+		})
+	}
+	schedule()
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
+}
+
+func itemsEqual(a, b []board.Item) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !itemEqual(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func itemEqual(a, b board.Item) bool {
+	return a.Key == b.Key && a.Title == b.Title && a.Body == b.Body &&
+		a.Status == b.Status && a.Archived == b.Archived && slices.Equal(a.Labels, b.Labels)
 }

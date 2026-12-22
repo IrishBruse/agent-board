@@ -1,7 +1,7 @@
 ---
 key: AGENT-4
 title: Make a local board you can actually use
-status: In Progress
+status: Done
 labels:
     - plan
 ---

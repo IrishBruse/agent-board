@@ -125,6 +125,21 @@ func (s *MarkdownStore) Move(key string, status Status) error {
 	return s.Update(item)
 }
 
+func (s *MarkdownStore) Delete(key string) error {
+	path, err := s.locatePath(key)
+	if err != nil {
+		return err
+	}
+	if err := os.Remove(path); err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if fileExists(tmp) {
+		_ = os.Remove(tmp)
+	}
+	return nil
+}
+
 func (s *MarkdownStore) SetArchived(key string, archived bool) error {
 	path, err := s.locatePath(key)
 	if err != nil {

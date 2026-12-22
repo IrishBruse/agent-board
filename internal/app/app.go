@@ -4,14 +4,14 @@ package app
 import (
 	"fmt"
 	"os"
+	"sync/atomic"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
-	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/command"
 	"github.com/IrishBruse/agent-board/internal/desktop"
 	"github.com/IrishBruse/agent-board/internal/project"
-	"github.com/IrishBruse/agent-board/internal/syncboard"
+	"github.com/IrishBruse/agent-board/internal/session"
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
 )
 
 func Run() error {
@@ -20,30 +20,43 @@ func Run() error {
 		return nil
 	}
 
-	store, initialWS, initial, err := openBoard()
+	store, initialWS, initial, err := openBoardDesktop()
 	if err != nil {
 		return err
 	}
 	if len(os.Args) > 1 {
-		return command.Run(os.Args[1:], store, os.Stdout)
+		storeCLI, _, _, err := openBoardCLI()
+		if err != nil {
+			return err
+		}
+		return command.Run(os.Args[1:], storeCLI, os.Stdout)
+	}
+
+	initialID := ""
+	initialTitle := "Agent Board"
+	if initial != nil {
+		initialID = initial.ID
+		initialTitle = initial.Name
 	}
 
 	var refreshBoard func()
+	var shownProjectID atomic.Value // string ID of the project shown in the UI
+	shownProjectID.Store(initialID)
 
-	mygo.App.OnSecondInstance(func(args []string, _ string) {
-		runCommand(args, store, refreshBoard)
+	mygo.App.OnSecondInstance(func(args []string, workingDir string) {
+		runForwardedCommand(args, workingDir, store, &shownProjectID, refreshBoard)
 		mygo.App.Show()
 		mygo.App.Focus()
 	})
 	mygo.App.WhenReady(func() {
 		mygo.NewWindow(mygo.WindowOptions{
-			Title:   "Agent Board",
-			Width:   1440,
-			Height:  920,
+			Title:  "Agent Board",
+			Width:  1440,
+			Height: 920,
 			Content: ui.View(func() {
 				ws := ui.NewSignal(initialWS)
-				activeID := ui.NewSignal(initial.ID)
-				title := ui.NewSignal(initial.Name)
+				activeID := ui.NewSignal(initialID)
+				title := ui.NewSignal(initialTitle)
 				projects := ui.NewSignalFunc([]project.Meta(nil), desktop.ProjectMetaEqual)
 
 				reloadProjects := func() {
@@ -81,6 +94,8 @@ func Run() error {
 							store.Set(inner)
 							activeID.Set(p.ID)
 							title.Set(p.Name)
+							shownProjectID.Store(p.ID)
+							_ = session.SetLastProjectID(p.ID)
 							if refreshBoard != nil {
 								refreshBoard()
 							}
@@ -191,33 +206,20 @@ func Run() error {
 	return mygo.App.Run()
 }
 
-func runCommand(args []string, store *desktop.StoreSwitch, refreshBoard func()) {
-	if err := command.Run(args, store, os.Stdout); err != nil {
+func runForwardedCommand(args []string, workingDir string, ui *desktop.StoreSwitch, shownProjectID *atomic.Value, refreshBoard func()) {
+	shownID, _ := shownProjectID.Load().(string)
+	cmdStore, sameAsUI, err := storeForForwardedCommand(workingDir, ui, shownID)
+	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
+		return
 	}
-	if refreshBoard != nil {
+	if err := command.Run(args, cmdStore, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return
+	}
+	if sameAsUI && refreshBoard != nil {
 		refreshBoard()
 	}
-}
-
-func openBoard() (*desktop.StoreSwitch, *syncboard.Dir, *project.Project, error) {
-	start, err := project.ResolveRoot("")
-	if err != nil {
-		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil, nil, nil
-	}
-	p, err := project.Open(start)
-	if err != nil {
-		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil, nil, err
-	}
-	ws, err := project.OpenSyncWorkspace(p)
-	if err != nil {
-		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil, p, err
-	}
-	inner, err := loadBoardStore(p, ws)
-	if err != nil {
-		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil, p, err
-	}
-	return desktop.NewStoreSwitch(inner), ws, p, nil
 }
 
 func mygoSetAppName() { mygo.App.SetName("AgentBoard") }

@@ -34,6 +34,7 @@ type Store interface {
 	Update(item Item) error
 	Move(key string, status Status) error
 	SetArchived(key string, archived bool) error
+	Delete(key string) error
 }
 
 // ParseStatus maps a column name or hyphenated form to a Status.
@@ -137,6 +138,15 @@ func (s *MemoryStore) SetArchived(key string, archived bool) error {
 		}
 	}
 	return errors.New("work item not found: " + key)
+}
+
+func (s *MemoryStore) Delete(key string) error {
+	_, i, err := findItem(s.items, key)
+	if err != nil {
+		return err
+	}
+	s.items = append(s.items[:i], s.items[i+1:]...)
+	return nil
 }
 
 func Count(items []Item, status Status) int {

@@ -36,4 +36,14 @@ func TestCreateShowEditMove(t *testing.T) {
 	if item.Status != board.InProgress || item.Body != "See docs/plans/storage.md" {
 		t.Fatalf("%+v", item)
 	}
+	out.Reset()
+	if err := Run([]string{"delete", "AGENT-1"}, store, &out); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(out.String()); got != "Deleted AGENT-1" {
+		t.Fatalf("delete output %q", got)
+	}
+	if _, err := store.Get("AGENT-1"); err == nil {
+		t.Fatal("card should be gone")
+	}
 }

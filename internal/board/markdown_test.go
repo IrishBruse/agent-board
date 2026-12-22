@@ -88,3 +88,41 @@ func TestMarkdownStoreArchiveMovesToSubfolder(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMarkdownStoreDelete(t *testing.T) {
+	dir := t.TempDir()
+	s := NewMarkdownStore(dir, "AGENT")
+	item, err := s.Create("Remove me", ToDo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, item.Key+".md")
+	if err := s.Delete(item.Key); err != nil {
+		t.Fatal(err)
+	}
+	if fileExists(path) {
+		t.Fatal("ticket file should be removed")
+	}
+	if _, err := s.Get(item.Key); err == nil {
+		t.Fatal("Get should fail after delete")
+	}
+}
+
+func TestMarkdownStoreDeleteArchived(t *testing.T) {
+	dir := t.TempDir()
+	s := NewMarkdownStore(dir, "AGENT")
+	item, err := s.Create("Archived remove", ToDo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetArchived(item.Key, true); err != nil {
+		t.Fatal(err)
+	}
+	archPath := filepath.Join(dir, "archive", item.Key+".md")
+	if err := s.Delete(item.Key); err != nil {
+		t.Fatal(err)
+	}
+	if fileExists(archPath) {
+		t.Fatal("archived ticket file should be removed")
+	}
+}

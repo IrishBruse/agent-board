@@ -3,10 +3,10 @@ package desktop
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
 	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/project"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
+	"github.com/egoist/mygo/ui"
 )
 
 func TestSidebarSplitDrag(t *testing.T) {

@@ -3,8 +3,8 @@ package desktop
 import (
 	"fmt"
 
-	"github.com/egoist/mygo/ui"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
+	"github.com/egoist/mygo/ui"
 )
 
 func runConnectorPull(ws *syncboard.Dir, reloadBoard func(), setNote func(string)) {

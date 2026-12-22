@@ -1,9 +1,9 @@
 package desktop
 
 import (
+	"github.com/IrishBruse/agent-board/internal/syncboard"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
 func reviewDialog(open *ui.Signal[bool], ws *syncboard.Dir, connectRemote func() error, reloadBoard func()) {

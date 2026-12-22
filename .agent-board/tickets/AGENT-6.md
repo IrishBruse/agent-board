@@ -1,7 +1,7 @@
 ---
 key: AGENT-6
 title: Keep remote sync inside the project directory
-status: In Progress
+status: Done
 labels:
     - plan
 ---

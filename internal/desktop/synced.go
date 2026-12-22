@@ -115,6 +115,20 @@ func (s *syncedStore) SetArchived(key string, archived bool) error {
 	return s.save()
 }
 
+func (s *syncedStore) Delete(key string) error {
+	if !s.local[key] && !strings.HasPrefix(key, "local/") {
+		return errors.New("cannot delete a remote work item locally")
+	}
+	for i := range s.items {
+		if s.items[i].Key == key {
+			s.items = append(s.items[:i], s.items[i+1:]...)
+			delete(s.local, key)
+			return s.save()
+		}
+	}
+	return errNotFound(key)
+}
+
 // Reload reads working.json again after a pull or a push.
 func (s *syncedStore) Reload() error { return s.reload() }
 

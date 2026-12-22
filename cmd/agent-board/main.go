@@ -34,8 +34,8 @@ func main() {
 		fmt.Println(versionLine())
 		return
 	}
-	// Sync reads .agent-board in the caller's directory. Do not forward it
-	// into a running desktop process, which has a different working directory.
+	// Sync resolves the git project from the caller directory and uses the
+	// per-project XDG sync dir. Do not forward it into a running desktop process.
 	if len(args) >= 1 && args[0] == "sync" {
 		if err := command.Run(args, nil, os.Stdout); err != nil {
 			log.Fatal(err)

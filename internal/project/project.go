@@ -10,7 +10,6 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/IrishBruse/agent-board/internal/syncboard"
 	"github.com/IrishBruse/agent-board/internal/xdg"
 )
 
@@ -209,19 +208,6 @@ func defaultKeyPrefix(name string) string {
 		return s[:8]
 	}
 	return s
-}
-
-// OpenSyncWorkspace returns the sync dir for the project, preferring the
-// XDG project directory and falling back to .agent-board in the repo.
-func OpenSyncWorkspace(p *Project) (*syncboard.Dir, error) {
-	if ws, err := syncboard.Open(p.dir); err == nil && ws.HasRemote() {
-		return ws, nil
-	}
-	repo := filepath.Join(p.Root, syncboard.WorkspaceDir)
-	if ws, err := syncboard.Open(repo); err == nil && ws.HasRemote() {
-		return ws, nil
-	}
-	return syncboard.Open(p.dir)
 }
 
 func readJSON(path string, dest any) error {

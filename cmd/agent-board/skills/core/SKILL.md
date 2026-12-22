@@ -33,26 +33,26 @@ agent-board skills get reference # full command reference (docs/cli.md)
 
 1. `agent-board tickets init` once per repo that should keep cards in git.
 2. `agent-board list` - tab-separated KEY, STATUS, TITLE.
-3. `agent-board create`, `show`, `edit`, or `move` as needed.
+3. `agent-board create`, `show`, `edit`, `delete`, or `move` as needed.
    Status is `To Do`, `In Progress`, `In Review`, or `Done` (hyphens instead of spaces are fine).
 4. `agent-board list` again when you want to verify.
 
 If a ticket operation is missing, extend the CLI and the app, then run the new command.
 
-When Agent Board is already open, the desktop window refreshes after a forwarded command.
+When Agent Board is already open, the desktop window refreshes after CLI changes (forwarded commands, or a disk reload while `just dev` is running).
 
 ## Running app vs headless
 
 | Situation | What happens |
 | --- | --- |
-| Agent Board window running | `agent-board` forwards to it, the live board updates. |
+| Agent Board window running | `agent-board` forwards to a packaged app, or writes the store while `just dev` is open; the live board updates. |
 | Nothing running | `agent-board` opens the project for the current directory and writes `.agent-board/tickets/*.md` or the XDG `board.json`. |
 
 For changes the user should see in an open window, start Agent Board first (`just dev`, `just run`, or `agent-board` with no subcommands), then use the CLI.
 
 ## Remote sync
 
-`agent-board sync status` prints the plan in `.agent-board/`.
+`agent-board sync status` prints the plan from the current project's XDG sync directory.
 It does not send changes.
 
 Fetch, pull, and push run only from **Push...** in the Agent Board window.
@@ -67,7 +67,7 @@ Command list: `agent-board skills get reference`.
 
 ## Errors you will see
 
-- `unknown command` - `list`, `show`, `create`, `edit`, `move`, `tickets`, and `sync` exist today.
+- `unknown command` - `list`, `show`, `create`, `edit`, `delete`, `move`, `tickets`, and `sync` exist today.
 - `unknown status` - use one of the four column names.
 - `work item not found` - check KEY with `agent-board list`.
 - `runs only in the Agent Board window` - fetch, pull, and push are not CLI commands.

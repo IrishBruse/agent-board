@@ -2,7 +2,7 @@
 
 <!-- Embedded at cmd/agent-board/referencedoc/cli.md — run `just sync-cli-doc` after edits. -->
 
-The `agent-board` command lists work items, creates and edits them, and moves them between Kanban columns.
+The `agent-board` command lists work items, creates, edits, and deletes them, and moves them between Kanban columns.
 It uses the same status names as the Agent Board desktop app.
 With no subcommands, it opens the desktop window.
 
@@ -39,7 +39,7 @@ Exit code 0 on success.
 
 Creates `.agent-board/tickets/` in the current git repo and `.agent-board/project.json` for project settings.
 After that, local cards are frontmatter markdown files named `<KEY>.md`.
-The CLI writes those files on `create`, `edit`, and `move`.
+The CLI writes those files on `create`, `edit`, `move`, and `delete`.
 
 ### `agent-board show <key>`
 
@@ -61,6 +61,11 @@ agent-board edit <key> [--title <text>] [--status <status>] [--body <text>] [--l
 
 Updates fields on an existing card.
 Repeat `--label` to replace the label list.
+
+### `agent-board delete <key>`
+
+Removes a card from the board and deletes its markdown file when tickets use `.agent-board/tickets/`.
+Prints `Deleted <KEY>`.
 
 ### `agent-board move <key> <status>`
 
@@ -99,7 +104,7 @@ Optional `dir` is the repo root (default: current directory).
 
 ### `agent-board sync`
 
-Operates on `.agent-board/` in the current directory.
+Resolves the git project from the current directory and uses that project's sync directory under XDG data.
 It does not forward to a running desktop process.
 Sync workflow: [How to review a remote push](sync.md).
 Connectors: [Jira](connectors/jira.md), [GitHub](connectors/github.md).
@@ -119,8 +124,11 @@ Prints the module version and VCS revision when the binary was built with versio
 ## Forwarding to a running app
 
 Agent Board registers a single-instance lock under the name `AgentBoard`.
-When the desktop app is already running, a later `agent-board list` or `agent-board move` process forwards its arguments to the first process and exits.
-The first process runs the command against its in-memory store and refreshes the board view.
+When a packaged desktop app is already running, a later `agent-board list` or `agent-board move` process forwards its arguments to the first process and exits.
+The first process runs the command and refreshes the board view.
+
+`just dev` uses a separate development instance lock, so the CLI writes the store on disk.
+The open window reloads that store about every 400 ms, including after `create`, `edit`, `delete`, `move`, and archive.
 
 When no instance is running, `agent-board` opens the project for the current directory and writes the local store (`.agent-board/tickets/*.md` after `tickets init`, otherwise `board.json` under the XDG project directory).
 

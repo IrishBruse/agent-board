@@ -24,7 +24,7 @@ func runCLI(args []string, out io.Writer) error {
 	if len(args) == 0 {
 		return command.Usage()
 	}
-	store, _, _, err := openBoard()
+	store, _, _, err := openBoardCLI()
 	if err != nil {
 		return err
 	}

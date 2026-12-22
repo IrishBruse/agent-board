@@ -31,6 +31,8 @@ func (s *StoreSwitch) SetArchived(key string, archived bool) error {
 	return s.inner.SetArchived(key, archived)
 }
 
+func (s *StoreSwitch) Delete(key string) error { return s.inner.Delete(key) }
+
 // Set replaces the active store.
 func (s *StoreSwitch) Set(store board.Store) { s.inner = store }
 

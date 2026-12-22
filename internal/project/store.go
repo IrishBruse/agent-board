@@ -123,6 +123,16 @@ func (s *diskStore) SetArchived(key string, archived bool) error {
 	return s.saveItems(items)
 }
 
+func (s *diskStore) Delete(key string) error {
+	items := s.List()
+	_, i, err := findDiskItem(items, key)
+	if err != nil {
+		return err
+	}
+	items = append(items[:i], items[i+1:]...)
+	return s.saveItems(items)
+}
+
 func findDiskItem(items []board.Item, key string) (board.Item, int, error) {
 	for i, item := range items {
 		if item.Key == key {

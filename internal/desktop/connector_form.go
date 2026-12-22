@@ -3,10 +3,10 @@ package desktop
 import (
 	"strings"
 
+	"github.com/IrishBruse/agent-board/internal/syncboard"
 	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
 func newConnectorFieldSignals() map[string]*ui.Signal[string] {
@@ -55,7 +55,7 @@ func remoteConnectorForm(
 		if ws.HasRemote() {
 			if cfg, err := ws.LoadRemote(); err == nil {
 				if r, ok := syncboard.RemoteByType(cfg.Type); ok {
-					ui.Text("Connected: " + r.DisplayName()).Style(s.FontSize(13), s.TextColor(s.Palette.Accent))
+					ui.Text("Connected: "+r.DisplayName()).Style(s.FontSize(13), s.TextColor(s.Palette.Accent))
 				}
 			}
 		}

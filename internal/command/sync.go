@@ -3,8 +3,10 @@ package command
 import (
 	"fmt"
 	"io"
+	"path/filepath"
 	"text/tabwriter"
 
+	"github.com/IrishBruse/agent-board/internal/project"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
@@ -12,14 +14,13 @@ func runSync(args []string, out io.Writer) error {
 	if len(args) == 0 {
 		return errorsUsage("sync <init file|status>")
 	}
-	root := syncboard.WorkspaceDir
 	switch args[0] {
 	case "init":
-		return syncInitFile(args[1:], root, out)
+		return syncInitFile(args[1:], out)
 	case "fetch", "pull", "push", "add", "move":
 		return fmt.Errorf("%s runs only in the Agent Board window (Push…)", args[0])
 	case "status":
-		ws, err := syncboard.Open(root)
+		ws, err := openSyncDir()
 		if err != nil {
 			return err
 		}
@@ -33,11 +34,23 @@ func runSync(args []string, out io.Writer) error {
 	}
 }
 
-func syncInitFile(args []string, root string, out io.Writer) error {
+func openSyncDir() (*syncboard.Dir, error) {
+	root, err := project.ResolveRoot("")
+	if err != nil {
+		return nil, err
+	}
+	p, err := project.Open(root)
+	if err != nil {
+		return nil, err
+	}
+	return project.OpenSyncWorkspace(p)
+}
+
+func syncInitFile(args []string, out io.Writer) error {
 	if len(args) != 2 || args[0] != "file" {
 		return errorsUsage("sync init file <path> (Jira/GitHub: use Push… in Agent Board)")
 	}
-	ws, err := syncboard.Open(root)
+	ws, err := openSyncDir()
 	if err != nil {
 		return err
 	}
@@ -45,7 +58,7 @@ func syncInitFile(args []string, root string, out io.Writer) error {
 	if err := ws.SaveRemote(cfg); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(out, "Wrote %s/remote.json (%s)\n", root, cfg.Type)
+	_, err = fmt.Fprintf(out, "Wrote %s (%s)\n", filepath.Join(ws.Root, "remote.json"), cfg.Type)
 	return err
 }
 

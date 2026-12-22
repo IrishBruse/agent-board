@@ -15,7 +15,7 @@ const cliName = "agent-board"
 
 // Usage reports that no command was given.
 func Usage() error {
-	return fmt.Errorf("usage: %s list | show <key> | create <title> | edit <key> | move <key> <status> | tickets init | sync …", cliName)
+	return fmt.Errorf("usage: %s list | show <key> | create <title> | edit <key> | delete <key> | move <key> <status> | tickets init | sync …", cliName)
 }
 
 // Run executes one board command and writes its result to out.
@@ -57,6 +57,15 @@ func Run(args []string, store board.Store, out io.Writer) error {
 		return runCreate(args[1:], store, out)
 	case "edit":
 		return runEdit(args[1:], store, out)
+	case "delete":
+		if len(args) != 2 {
+			return errorsUsage("delete <key>")
+		}
+		if err := store.Delete(args[1]); err != nil {
+			return err
+		}
+		_, err := fmt.Fprintf(out, "Deleted %s\n", args[1])
+		return err
 	case "move":
 		if len(args) != 3 {
 			return errorsUsage("move <key> <status>")
@@ -71,7 +80,7 @@ func Run(args []string, store board.Store, out io.Writer) error {
 		_, err := fmt.Fprintf(out, "Moved %s to %s\n", args[1], status)
 		return err
 	default:
-		return fmt.Errorf("unknown command %q (use list, show, create, edit, move, tickets, or sync)", args[0])
+		return fmt.Errorf("unknown command %q (use list, show, create, edit, delete, move, tickets, or sync)", args[0])
 	}
 }
 
