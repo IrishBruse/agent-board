@@ -64,11 +64,11 @@ Prints one guide. Names come from `board skills list`. Use `reference` for this 
 
 ### `board sync`
 
-Operates on `.agent-board/` in the current directory. It does not forward to a running desktop process. Command details are in [How to review a remote push](sync.md).
+Operates on `.agent-board/` in the current directory. It does not forward to a running desktop process. Sync workflow: [How to review a remote push](sync.md). Connectors: [Jira](connectors/jira.md), [GitHub](connectors/github.md).
 
 | Command | Effect |
 | --- | --- |
-| `sync init file <path>` | Writes `remote.json` for a JSON file snapshot (local testing). Jira/GitHub: **Push…** in Agent Board |
+| `sync init file <path>` | Writes `remote.json` for a JSON file snapshot (local testing). Jira and GitHub: **Push…** in Agent Board |
 | `sync status` | Prints the push plan. Create rows are marked `IRREVERSIBLE`. Does not send it |
 
 `sync fetch`, `sync pull`, and `sync push` exit with an error. Fetch, pull, and push run from **Push…** in the Agent Board window.

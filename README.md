@@ -12,7 +12,7 @@ go run ./cmd/agent-board
 
 ### Board CLI
 
-The `board` command is the agent-oriented entry point. See [docs/cli.md](docs/cli.md) for the command reference and [docs/sync.md](docs/sync.md) for reviewing a Jira push before it runs.
+The `board` command is the agent-oriented entry point. See [docs/cli.md](docs/cli.md) for the command reference, [docs/sync.md](docs/sync.md) for reviewing a remote push, and [docs/connectors/](docs/connectors/README.md) for Jira and GitHub.
 
 ```sh
 go run ./cmd/board list

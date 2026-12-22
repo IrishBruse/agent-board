@@ -53,7 +53,7 @@ For changes the user should see, start Agent Board first (`go run ./cmd/agent-bo
 
 Fetch, pull, and push run only from **Push…** in the Agent Board window. Jira and GitHub setup is there too (**Connect**), not `board sync init`. The user checks **I reviewed this plan** before **Push** enables. Do not try `board sync push`. Jira uses `acli`; GitHub uses `gh` — not stored API tokens.
 
-How-to: `docs/sync.md`. Command list: `board skills get reference`.
+How-to: `docs/sync.md`. Connectors: `docs/connectors/jira.md`, `docs/connectors/github.md`. Command list: `board skills get reference`.
 
 ## Errors you will see
 

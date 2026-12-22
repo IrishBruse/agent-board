@@ -64,7 +64,7 @@ Prints one guide. Names come from `board skills list`. Use `reference` for this 
 
 ### `board sync`
 
-Operates on `.agent-board/` in the current directory. It does not forward to a running desktop process. Command details are in [How to review a remote push](sync.md).
+Operates on `.agent-board/` in the current directory. It does not forward to a running desktop process. Sync workflow: [How to review a remote push](sync.md). Connectors: [Jira](connectors/jira.md), [GitHub](connectors/github.md).
 
 | Command | Effect |
 | --- | --- |
