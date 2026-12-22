@@ -3,6 +3,7 @@ package desktop
 import (
 	"strings"
 
+	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
@@ -34,8 +35,11 @@ func remoteConnectBody(ws *syncboard.Dir, remoteReady *ui.Signal[bool], connectR
 		return
 	}
 	kind := ui.NewSignal(options[0].Type())
-	project := ui.NewSignal("")
-	repo := ui.NewSignal("")
+	connectFields := map[string]*ui.Signal[string]{
+		"project": ui.NewSignal(""),
+		"repo":    ui.NewSignal(""),
+		"path":    ui.NewSignal(""),
+	}
 	note := ui.NewSignal("")
 
 	ui.Text("Connect a remote to fetch issues and review pushes here.")
@@ -55,13 +59,31 @@ func remoteConnectBody(ws *syncboard.Dir, remoteReady *ui.Signal[bool], connectR
 		}
 		for _, field := range r.ConnectFields() {
 			field := field
-			ui.Text(field.Label).Style(s.FontSize(14), s.FontWeight(s.Bold))
-			switch field.Key {
-			case "project":
-				ui.TextInput(project).Placeholder(field.Placeholder)
-			case "repo":
-				ui.TextInput(repo).Placeholder(field.Placeholder)
+			value, ok := connectFields[field.Key]
+			if !ok {
+				continue
 			}
+			ui.Text(field.Label).Style(s.FontSize(14), s.FontWeight(s.Bold))
+			if field.Key == "path" {
+				ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(8), s.Align(s.Center))).Children(func() {
+					ui.TextInput(value).Placeholder(field.Placeholder).Style(s.Grow(1))
+					ui.Button("Browse…").OnClick(func() {
+						c := ui.Current()
+						go func() {
+							paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+								Title:   "Snapshot file",
+								Filters: []mygo.FileFilter{{Name: "JSON", Extensions: []string{"json"}}},
+							})
+							if err != nil || len(paths) == 0 {
+								return
+							}
+							c.Post(func() { value.Set(paths[0]) })
+						}()
+					})
+				})
+				continue
+			}
+			ui.TextInput(value).Placeholder(field.Placeholder)
 		}
 	})
 	ui.Text(note).Style(s.TextColor(s.Palette.TextMuted))
@@ -72,7 +94,7 @@ func remoteConnectBody(ws *syncboard.Dir, remoteReady *ui.Signal[bool], connectR
 				note.Set("unknown remote type")
 				return
 			}
-			values := connectFieldValues(r, project, repo)
+			values := connectFieldValues(r, connectFields)
 			cfg, err := r.BuildConfig(values)
 			if err != nil {
 				note.Set(err.Error())
@@ -92,15 +114,14 @@ func remoteConnectBody(ws *syncboard.Dir, remoteReady *ui.Signal[bool], connectR
 	})
 }
 
-func connectFieldValues(r syncboard.Remote, project, repo *ui.Signal[string]) map[string]string {
+func connectFieldValues(r syncboard.Remote, fields map[string]*ui.Signal[string]) map[string]string {
 	out := make(map[string]string)
 	for _, field := range r.ConnectFields() {
-		switch field.Key {
-		case "project":
-			out[field.Key] = strings.TrimSpace(project.Get())
-		case "repo":
-			out[field.Key] = strings.TrimSpace(repo.Get())
+		sig, ok := fields[field.Key]
+		if !ok {
+			continue
 		}
+		out[field.Key] = strings.TrimSpace(sig.Get())
 	}
 	return out
 }

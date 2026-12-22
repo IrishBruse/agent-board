@@ -35,6 +35,9 @@ func Run(args []string, store board.Store, out io.Writer) error {
 			return err
 		}
 		for _, item := range items {
+			if item.Archived {
+				continue
+			}
 			if _, err := fmt.Fprintf(writer, "%s\t%s\t%s\n", item.Key, item.Status, item.Title); err != nil {
 				return err
 			}

@@ -2,6 +2,7 @@ package app
 
 import (
 	"os"
+	"path/filepath"
 
 	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/desktop"
@@ -17,5 +18,5 @@ func loadBoardStore(p *project.Project, ws *syncboard.Dir) (board.Store, error) 
 	if _, err := os.Stat(path); os.IsNotExist(err) {
 		return board.NewMemoryStore(), nil
 	}
-	return project.DiskStore(path), nil
+	return project.DiskStore(path, filepath.Join(p.Dir(), "project.json")), nil
 }

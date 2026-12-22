@@ -266,7 +266,7 @@ func parseIssueView(key string, out []byte) (syncboard.Ticket, error) {
 		labels = append(labels, l.Name)
 	}
 	status := columnForIssue(issue.State, labels)
-	body := strings.TrimSpace(issue.Body)
+	body := NormalizeIssueBody(strings.TrimSpace(issue.Body))
 	if body == "" {
 		body = "(No description)"
 	}

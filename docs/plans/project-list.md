@@ -6,7 +6,7 @@ That place is the first screen of Agent Board, and a **Projects** control on the
 
 ## Launch
 
-`go run ./cmd/agent-board` with no extra args opens the project list.
+`just run` (or `agent-board` with no subcommands) opens the project list.
 The list reads `projects.json` from the XDG data directory.
 
 Each row shows:

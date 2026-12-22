@@ -66,4 +66,4 @@ Deleting a card does not reuse its number.
 - From the window, you can add a card, open it, edit the body, drag it to **In Progress**, and see the same card after restart.
 - From the repo directory, `board create`, `board show`, `board move`, and `board delete` do the same work with no window.
 - A new project shows zero cards.
-- `go test ./...` covers create, edit, move, delete, and key assignment on the disk store.
+- `just test` covers create, edit, move, delete, and key assignment on the disk store.

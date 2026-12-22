@@ -14,8 +14,16 @@ func NewStoreSwitch(store board.Store) *StoreSwitch {
 }
 
 func (s *StoreSwitch) List() []board.Item  { return s.inner.List() }
+func (s *StoreSwitch) Create(title string, status board.Status) (board.Item, error) {
+	return s.inner.Create(title, status)
+}
+
 func (s *StoreSwitch) Move(key string, status board.Status) error {
 	return s.inner.Move(key, status)
+}
+
+func (s *StoreSwitch) SetArchived(key string, archived bool) error {
+	return s.inner.SetArchived(key, archived)
 }
 
 // Set replaces the active store.

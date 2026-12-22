@@ -20,9 +20,10 @@ var sidebarShell = s.Of(
 
 var sidebarSearch = s.Of(
 	s.Width(s.Fill),
-	s.Padding(9, 10),
-	s.Gap(8),
-	s.Radius(9),
+	s.Height(30),
+	s.Padding(5, 8),
+	s.Gap(6),
+	s.Radius(7),
 	s.Align(s.Center),
 	s.Background(s.RGBA(0, 0, 0, 0.22).Over(s.Palette.Background)),
 	s.BorderWidth(1),
@@ -56,49 +57,40 @@ func projectSidebar(
 	onSelect func(string),
 	onAdd func(),
 ) {
-	projectsOpen := ui.NewSignal(true)
 	ui.Column().Style(sidebarShell).Children(func() {
 		ui.Row().Style(sidebarSearch).Children(func() {
-			ui.Icon(searchIcon).Style(s.FontSize(15), s.TextColor(s.Palette.TextMuted))
-			ui.TextInput(filter).Placeholder("Search").Style(s.Grow(1), s.BorderWidth(0), s.Background(s.Transparent), s.Padding(0))
+			ui.Icon(searchIcon).Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
+			ui.TextInput(filter).Placeholder("Search").Style(s.Grow(1), s.BorderWidth(0), s.Background(s.Transparent), s.Padding(0), s.FontSize(13))
 		})
-		ui.Row().Style(s.Of(sidebarNavItem, sidebarNavActive)).Children(func() {
-			ui.Icon(boardIcon).Style(s.FontSize(17), s.TextColor(s.Palette.Text))
-			ui.Text("Board").Style(s.FontSize(14), s.FontWeight(s.Medium))
-		})
-		ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(4))).Children(func() {
-			ui.Collapsible("Projects", projectsOpen, func() {
-				ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(2))).Children(func() {
-					ui.Dynamic(func() {
-						q := strings.ToLower(strings.TrimSpace(filter.Get()))
-						for _, p := range projects.Get() {
-							if q != "" && !strings.Contains(strings.ToLower(p.Name), q) && !strings.Contains(strings.ToLower(p.Root), q) {
-								continue
-							}
-							row := p
-							active := activeID.Get() == row.ID
-							style := sidebarProjectRow
-							if active {
-								style = s.Of(sidebarProjectRow, sidebarNavActive)
-							}
-							ui.ButtonBase().Label(row.Name).Style(style).OnClick(func() {
-								if activeID.Peek() != row.ID {
-									onSelect(row.ID)
-								}
-							}).Children(func() {
-								ui.Icon(folderIcon).Style(s.FontSize(16), s.TextColor(s.Palette.TextMuted))
-								ui.Column().Style(s.Of(s.Grow(1), s.Gap(2), s.MinWidth(0))).Children(func() {
-									ui.Text(row.Name).Style(s.FontSize(14), s.FontWeight(s.Medium), s.NoWrap(true))
-									ui.Text(row.Root).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
-								})
-							})
+		ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(2))).Children(func() {
+			ui.Dynamic(func() {
+				q := strings.ToLower(strings.TrimSpace(filter.Get()))
+				for _, p := range projects.Get() {
+					if q != "" && !strings.Contains(strings.ToLower(p.Name), q) && !strings.Contains(strings.ToLower(p.Root), q) {
+						continue
+					}
+					row := p
+					active := activeID.Get() == row.ID
+					style := sidebarProjectRow
+					if active {
+						style = s.Of(sidebarProjectRow, sidebarNavActive)
+					}
+					ui.ButtonBase().Label(row.Name).Style(style).OnClick(func() {
+						if activeID.Peek() != row.ID {
+							onSelect(row.ID)
 						}
+					}).Children(func() {
+						ui.Icon(folderIcon).Style(s.FontSize(17), s.TextColor(s.Palette.TextMuted))
+						ui.Column().Style(s.Of(s.Grow(1), s.Gap(2), s.MinWidth(0))).Children(func() {
+							ui.Text(row.Name).Style(s.FontSize(14), s.FontWeight(s.Medium), s.NoWrap(true))
+							ui.Text(row.Root).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
+						})
 					})
-					ui.ButtonBase().Label("Add project").Style(s.Of(sidebarProjectRow, s.TextColor(s.Palette.TextMuted), s.Hover(s.TextColor(s.Palette.Text)))).OnClick(onAdd).Children(func() {
-						ui.Icon(plusIcon).Style(s.FontSize(16))
-						ui.Text("Add project").Style(s.FontSize(14))
-					})
-				})
+				}
+			})
+			ui.ButtonBase().Label("Add project").Style(s.Of(sidebarProjectRow, s.TextColor(s.Palette.TextMuted), s.Hover(s.TextColor(s.Palette.Text)))).OnClick(onAdd).Children(func() {
+				ui.Icon(plusIcon).Style(s.FontSize(17))
+				ui.Text("Add project").Style(s.FontSize(14))
 			})
 		})
 	})

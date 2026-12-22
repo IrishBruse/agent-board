@@ -21,6 +21,8 @@ type Card struct {
 	// Local is true when the card exists only in the working copy.
 	// Pushing it creates a remote issue. Jira cannot undo that create.
 	Local bool `json:"local,omitempty"`
+	// Archived hides the card on the board locally; it is not sent to the remote.
+	Archived bool `json:"archived,omitempty"`
 }
 
 // Snapshot is a full board at one moment.

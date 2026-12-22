@@ -4,8 +4,9 @@ A create on the remote adds a work item or issue you cannot undo from Agent Boar
 
 Connector setup and column rules:
 
-- [Jira](connectors/jira.md)
+- [File](connectors/file.md)
 - [GitHub](connectors/github.md)
+- [Jira](connectors/jira.md)
 - [Connectors overview](connectors/README.md)
 
 ## Connect a remote
@@ -13,10 +14,11 @@ Connector setup and column rules:
 1. Start Agent Board from the directory where you want `.agent-board/`.
 
 ```sh
-go run ./cmd/agent-board
+just install
+just run
 ```
 
-2. Click **Push…**, choose **Jira** or **GitHub**, and click **Connect** (see the connector pages for auth and fields).
+2. Click **Push…**, choose **File**, **GitHub**, or **Jira**, and click **Connect** (see the connector pages for auth and fields).
 
 3. Click **Fetch**. The dialog lists the plan. Fetch writes `.agent-board/upstream.json` and does not change the board.
 
@@ -37,20 +39,4 @@ Exact `acli` and `gh` commands for each connector are in [Jira](connectors/jira.
 
 ## File remote
 
-A file remote skips `acli` and `gh`. Use it to try the dialog before you connect Jira or GitHub.
-
-```sh
-go run ./cmd/agent-board sync init file remote-board.json
-```
-
-`remote-board.json` is a snapshot:
-
-```json
-{
-  "cards": [
-    {"key": "SCRUM-1", "title": "Existing issue", "status": "To Do"}
-  ]
-}
-```
-
-Open Agent Board, then use **Fetch** and **Pull into board** in **Push…**.
+The file connector is documented in [connectors/file.md](connectors/file.md). You can connect it in **Push…** or with `agent-board sync init file <path>`.

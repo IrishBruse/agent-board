@@ -17,20 +17,15 @@ Click a card to open the work item.
 
 ## Run
 
-Requires Go 1.27.3 or newer.
+From the repository root:
 
 ```sh
-go run ./cmd/agent-board
+just install
+just run
 ```
 
-Install the binary with:
-
-```sh
-go install github.com/IrishBruse/agent-board/cmd/agent-board@latest
-```
-
-`go install` puts `agent-board` in `GOBIN` or `GOPATH/bin`.
-Live-reload the desktop app with `go tool mygo dev` or `just dev`.
+`just install` puts `agent-board` on `PATH` (`GOBIN` or `GOPATH/bin`).
+Live-reload the desktop app with `just dev`.
 
 ### Board CLI
 
@@ -38,9 +33,9 @@ The same `agent-board` binary handles shell commands.
 See [docs/cli.md](docs/cli.md) for the command reference, [docs/sync.md](docs/sync.md) for reviewing a remote push, and [docs/connectors/](docs/connectors/README.md) for Jira and GitHub.
 
 ```sh
-go run ./cmd/agent-board list
-go run ./cmd/agent-board move SCRUM-8 "In Review"
-go run ./cmd/agent-board skills get core
+agent-board list
+agent-board move SCRUM-8 "In Review"
+agent-board skills get core
 ```
 
 When Agent Board is already running, the command is forwarded to its process and the board updates in place.
@@ -57,6 +52,10 @@ The current board uses an in-memory store, so CLI changes last only for the life
 The app requests MyGo's single-instance lock before creating a window.
 Later launches forward their arguments to the running process through `OnSecondInstance` and activate its window.
 CLI parsing lives in `internal/command` and uses the same board store operations as the UI.
+
+## Design reference
+
+Toolbar, sidebar, and column icons are adapted from [OpenBoard](https://github.com/igorsyrbu/openboard) (MIT): the 16×16 line icons in [`linux/src/ui.rs`](https://github.com/igorsyrbu/openboard/blob/main/linux/src/ui.rs) and Phosphor fill paths in [`linux/src/icons.rs`](https://github.com/igorsyrbu/openboard/blob/main/linux/src/icons.rs).
 
 ## Contributing
 

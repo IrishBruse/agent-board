@@ -1,7 +1,12 @@
 // Package board owns work item data and board operations, independent of the UI.
 package board
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+)
 
 type Status string
 
@@ -13,17 +18,20 @@ const (
 )
 
 type Item struct {
-	Key    string
-	Title  string
-	Body   string
-	Labels []string
-	Status Status
+	Key      string
+	Title    string
+	Body     string
+	Labels   []string
+	Status   Status
+	Archived bool `json:",omitempty"`
 }
 
 // Store is the boundary shared by the UI and future command handlers.
 type Store interface {
 	List() []Item
+	Create(title string, status Status) (Item, error)
 	Move(key string, status Status) error
+	SetArchived(key string, archived bool) error
 }
 
 type MemoryStore struct{ items []Item }
@@ -39,10 +47,45 @@ func (s *MemoryStore) List() []Item {
 	return items
 }
 
+func (s *MemoryStore) Create(title string, status Status) (Item, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return Item{}, errors.New("title is required")
+	}
+	key := nextMemoryKey(s.items)
+	item := Item{Key: key, Title: title, Status: status}
+	s.items = append(s.items, item)
+	return item, nil
+}
+
+func nextMemoryKey(items []Item) string {
+	max := 0
+	for _, item := range items {
+		if !strings.HasPrefix(item.Key, "LOCAL-") {
+			continue
+		}
+		n, err := strconv.Atoi(strings.TrimPrefix(item.Key, "LOCAL-"))
+		if err == nil && n > max {
+			max = n
+		}
+	}
+	return fmt.Sprintf("LOCAL-%d", max+1)
+}
+
 func (s *MemoryStore) Move(key string, status Status) error {
 	for i := range s.items {
 		if s.items[i].Key == key {
 			s.items[i].Status = status
+			return nil
+		}
+	}
+	return errors.New("work item not found: " + key)
+}
+
+func (s *MemoryStore) SetArchived(key string, archived bool) error {
+	for i := range s.items {
+		if s.items[i].Key == key {
+			s.items[i].Archived = archived
 			return nil
 		}
 	}

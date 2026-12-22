@@ -1,6 +1,9 @@
 package desktop
 
 import (
+	"errors"
+	"strings"
+
 	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
@@ -32,11 +35,46 @@ func (s *syncedStore) List() []board.Item {
 	return out
 }
 
+func (s *syncedStore) Create(title string, status board.Status) (board.Item, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return board.Item{}, errors.New("title is required")
+	}
+	card, err := s.ws.AddLocalCard(title, string(status))
+	if err != nil {
+		return board.Item{}, err
+	}
+	if err := s.reload(); err != nil {
+		return board.Item{}, err
+	}
+	return board.Item{
+		Key:    card.Key,
+		Title:  card.Title,
+		Status: board.Status(card.Status),
+		Labels: append([]string(nil), card.Labels...),
+	}, nil
+}
+
 func (s *syncedStore) Move(key string, status board.Status) error {
 	found := false
 	for i := range s.items {
 		if s.items[i].Key == key {
 			s.items[i].Status = status
+			found = true
+			break
+		}
+	}
+	if !found {
+		return errNotFound(key)
+	}
+	return s.save()
+}
+
+func (s *syncedStore) SetArchived(key string, archived bool) error {
+	found := false
+	for i := range s.items {
+		if s.items[i].Key == key {
+			s.items[i].Archived = archived
 			found = true
 			break
 		}
@@ -59,11 +97,12 @@ func (s *syncedStore) reload() error {
 	s.local = map[string]bool{}
 	for _, card := range snap.Cards {
 		s.items = append(s.items, board.Item{
-			Key:    card.Key,
-			Title:  card.Title,
-			Body:   card.Body,
-			Labels: append([]string(nil), card.Labels...),
-			Status: board.Status(card.Status),
+			Key:      card.Key,
+			Title:    card.Title,
+			Body:     card.Body,
+			Labels:   append([]string(nil), card.Labels...),
+			Status:   board.Status(card.Status),
+			Archived: card.Archived,
 		})
 		if card.Local {
 			s.local[card.Key] = true
@@ -76,12 +115,13 @@ func (s *syncedStore) save() error {
 	var snap syncboard.Snapshot
 	for _, item := range s.items {
 		snap.Cards = append(snap.Cards, syncboard.Card{
-			Key:    item.Key,
-			Title:  item.Title,
-			Body:   item.Body,
-			Status: string(item.Status),
-			Labels: append([]string(nil), item.Labels...),
-			Local:  s.local[item.Key],
+			Key:      item.Key,
+			Title:    item.Title,
+			Body:     item.Body,
+			Status:   string(item.Status),
+			Labels:   append([]string(nil), item.Labels...),
+			Local:    s.local[item.Key],
+			Archived: item.Archived,
 		})
 	}
 	return s.ws.SaveWorking(snap)

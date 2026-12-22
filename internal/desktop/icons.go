@@ -2,23 +2,42 @@ package desktop
 
 import "github.com/egoist/mygo/ui"
 
-func strokeIcon(shapes string) *ui.SVG {
-	return ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` + shapes + `</svg>`))
+// Line icons use a 16×16 grid, adapted from OpenBoard's draw_icon
+// (https://github.com/igorsyrbu/openboard/blob/main/linux/src/ui.rs).
+func openboardLineIcon(shapes string) *ui.SVG {
+	return ui.MustParseSVG([]byte(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">` +
+			shapes +
+			`</svg>`,
+	))
+}
+
+// fillIcon uses Phosphor-style path data on a 256 grid, as in OpenBoard's icons.rs
+// (Phosphor Icons, MIT — phosphoricons.com).
+func openboardFillIcon(path string) *ui.SVG {
+	return ui.MustParseSVG([]byte(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="` + path + `" fill="currentColor"/></svg>`,
+	))
 }
 
 var (
-	boardIcon  = strokeIcon(`<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>`)
-	searchIcon = strokeIcon(`<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>`)
-	filterIcon = strokeIcon(`<path d="M3 6h18M7 12h10M10 18h4"/>`)
-	plusIcon   = strokeIcon(`<path d="M12 5v14M5 12h14"/>`)
-	dotsIcon   = strokeIcon(`<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>`)
+	boardIcon  = openboardLineIcon(`<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>`)
+	searchIcon = openboardLineIcon(`<circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.5 13.5"/>`)
+	filterIcon = openboardLineIcon(`<path d="M3 5h10M5 8h6M7 11h2"/>`)
+	plusIcon   = openboardLineIcon(`<path d="M8 3v10M3 8h10"/>`)
+	dotsIcon   = openboardLineIcon(`<circle cx="3.5" cy="8" r="0.75" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="0.75" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8" r="0.75" fill="currentColor" stroke="none"/>`)
 
-	todoIcon       = strokeIcon(`<circle cx="12" cy="12" r="9"/>`)
-	inProgressIcon = strokeIcon(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`)
-	inReviewIcon   = strokeIcon(`<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>`)
-	doneIcon       = strokeIcon(`<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/>`)
+	// Column status glyphs match OpenBoard's TaskStatus icons (ui.rs).
+	todoIcon       = openboardLineIcon(`<circle cx="8" cy="8" r="5.8"/>`)
+	inProgressIcon = openboardLineIcon(`<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8v3.2l2.2 1.4"/>`)
+	inReviewIcon   = openboardLineIcon(`<circle cx="8" cy="8" r="5.8"/><path d="M8 5v3.6"/><circle cx="8" cy="10.8" r="0.45" fill="currentColor" stroke="none"/>`)
+	doneIcon       = openboardLineIcon(`<circle cx="8" cy="8" r="5.8"/><path d="m5.2 8.2 2 2 5.6-4.2"/>`)
 
-	checklistIcon = strokeIcon(`<path d="M9 6h11M9 12h11M9 18h11"/><path d="M5 6h.01M5 12h.01M5 18h.01"/>`)
-	tagDotIcon    = strokeIcon(`<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>`)
-	folderIcon    = strokeIcon(`<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>`)
+	checklistIcon = openboardLineIcon(
+		`<circle cx="3" cy="4.5" r="0.45" fill="currentColor" stroke="none"/><path d="M6 4.5h7.5"/>` +
+			`<circle cx="3" cy="8" r="0.45" fill="currentColor" stroke="none"/><path d="M6 8h7.5"/>` +
+			`<circle cx="3" cy="11.5" r="0.45" fill="currentColor" stroke="none"/><path d="M6 11.5h7.5"/>`,
+	)
+	tagDotIcon = openboardLineIcon(`<circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/>`)
+	folderIcon = openboardFillIcon(`M216,72H131.31L104,44.69A15.88,15.88,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.41,15.41,0,0,0,39.39,216h177.5A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Z`)
 )

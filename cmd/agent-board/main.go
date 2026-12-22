@@ -111,9 +111,11 @@ func frontMatter(text []byte, key string) string {
 
 func runSkills(args []string) error {
 	switch {
+	case len(args) > 0 && args[0] == "install":
+		return runInstallSkills(args[1:])
 	case len(args) == 0 || args[0] == "list":
 		if len(args) > 1 {
-			return fmt.Errorf("usage: agent-board skills [list|get <name>|get reference]")
+			return fmt.Errorf("usage: agent-board skills [list|get <name>|get reference|install]")
 		}
 		list, err := loadSkills()
 		if err != nil {
@@ -145,6 +147,6 @@ func runSkills(args []string) error {
 		}
 		return fmt.Errorf("no guide %q: there are %s", args[1], strings.Join(names, ", "))
 	default:
-		return fmt.Errorf("usage: agent-board skills [list|get <name>|get reference]")
+		return fmt.Errorf("usage: agent-board skills [list|get <name>|get reference|install]")
 	}
 }

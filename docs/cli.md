@@ -9,11 +9,12 @@ The `agent-board` command lists work items and moves them between Kanban columns
 From this repository:
 
 ```sh
-go run ./cmd/agent-board list
-go run ./cmd/agent-board move SCRUM-8 "In Review"
+just install
+agent-board list
+agent-board move SCRUM-8 "In Review"
 ```
 
-Install into `GOBIN` or `GOPATH/bin` to use `agent-board` on `PATH`. Live-reload the desktop app with `go tool mygo dev` (same as `just dev`).
+`just install` puts `agent-board` on `PATH`. Live-reload the desktop app with `just dev`.
 
 ## Commands
 
@@ -55,6 +56,10 @@ Lists agent guides embedded in the `agent-board` binary.
 
 Prints one guide. Names come from `agent-board skills list`. Use `reference` for this document.
 
+### `agent-board skills install [dir]`
+
+In the agent-board repository, symlinks `.agents/skills/agent-board` to `cmd/agent-board/skills/core` so harnesses read the same guide as `skills get core`. Optional `dir` is the repo root (default: current directory).
+
 ### `agent-board sync`
 
 Operates on `.agent-board/` in the current directory. It does not forward to a running desktop process. Sync workflow: [How to review a remote push](sync.md). Connectors: [Jira](connectors/jira.md), [GitHub](connectors/github.md).
@@ -76,7 +81,7 @@ Agent Board registers a single-instance lock under the name `AgentBoard`. When t
 
 When no instance is running, `agent-board` runs the command in a short-lived process with a fresh in-memory store. The command output is still valid, but nothing is saved after exit and no window opens.
 
-To change the board the user sees, start Agent Board before you run `agent-board move` (for example `go tool mygo dev`, `just dev`, or `agent-board` with no subcommands).
+To change the board the user sees, start Agent Board before you run `agent-board move` (for example `just dev`, `just run`, or `agent-board` with no subcommands).
 
 ## Exit codes
 
@@ -89,11 +94,11 @@ Errors print on stderr.
 
 ## Agents
 
-The repository skill at `.agents/skills/agent-board/SKILL.md` tells agents to load guides from the CLI:
+In this repository, `.agents/skills/agent-board` is a symlink to `cmd/agent-board/skills/core` (create or refresh with `agent-board skills install`). Agents read that file; it matches `agent-board skills get core`.
 
 ```sh
-agent-board skills get core
-agent-board skills get reference
+agent-board skills get core       # same guide as .agents/skills/agent-board/SKILL.md
+agent-board skills get reference  # this document (embedded from docs/cli.md)
 ```
 
-The guide in `agent-board skills get core` is the operational how-to. This file is the dry reference.
+`agent-board skills install` links `.agents/skills/agent-board` to the embedded skill directory when run inside the agent-board repo.

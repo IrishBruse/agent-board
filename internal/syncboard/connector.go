@@ -44,7 +44,7 @@ func RemoteByType(typ string) (Remote, bool) {
 	return r, ok
 }
 
-// UIConnectors lists remotes the Push dialog can configure (excludes file).
+// UIConnectors lists remotes the Push dialog can configure.
 func UIConnectors() []Remote {
 	var list []Remote
 	for _, r := range remotes {

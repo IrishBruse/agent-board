@@ -6,9 +6,12 @@ import (
 	"github.com/egoist/mygo/ui/markdown"
 	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
+	"github.com/IrishBruse/agent-board/internal/syncboard/github"
 )
 
-func ticketDialog(open *ui.Signal[bool], ws *syncboard.Dir, selectedKey *ui.Signal[string], items *ui.Signal[[]board.Item]) {
+var ticketMarkdown = &markdown.Options{LoadImage: github.LoadIssueImage}
+
+func ticketDialog(open *ui.Signal[bool], ws *syncboard.Dir, selectedKey *ui.Signal[string], items *ui.Signal[[]board.Item], store board.Store, reload func()) {
 	ui.Dialog(open, func(panel ui.Element) {
 		panel.Style(s.Padding(20), s.Gap(12), s.Width(640), s.MaxHeight(720))
 		loading := ui.NewSignal(false)
@@ -87,7 +90,7 @@ func ticketDialog(open *ui.Signal[bool], ws *syncboard.Dir, selectedKey *ui.Sign
 				return
 			}
 			ui.ScrollView().Style(s.Grow(1), s.MaxHeight(420)).Children(func() {
-				markdown.View(markdownBody, nil).Style(s.Width(s.Fill))
+				markdown.View(markdownBody, ticketMarkdown).Style(s.Width(s.Fill))
 			})
 		})
 		ui.Row().Style(s.Gap(8)).Children(func() {
@@ -99,6 +102,27 @@ func ticketDialog(open *ui.Signal[bool], ws *syncboard.Dir, selectedKey *ui.Sign
 				}
 			})
 			ui.Spacer()
+			ui.Dynamic(func() {
+				row := findItem(items.Get(), selectedKey.Get())
+				if row.Key == "" {
+					return
+				}
+				if row.Archived {
+					ui.Button("Unarchive").OnClick(func() {
+						if store.SetArchived(row.Key, false) == nil {
+							reload()
+							load(findItem(items.Get(), row.Key))
+						}
+					})
+				} else {
+					ui.Button("Archive").OnClick(func() {
+						if store.SetArchived(row.Key, true) == nil {
+							reload()
+							load(findItem(items.Get(), row.Key))
+						}
+					})
+				}
+			})
 			ui.Button("Close").OnClick(func() { open.Set(false) })
 		})
 	})

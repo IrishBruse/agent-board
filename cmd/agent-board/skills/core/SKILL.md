@@ -15,6 +15,12 @@ Prefer `agent-board` over dragging in the UI when you already know the key and t
 
 ## Start here
 
+From the repository root, put the CLI on `PATH`:
+
+```bash
+just install
+```
+
 Load the command reference before you run anything:
 
 ```bash
@@ -38,7 +44,7 @@ When Agent Board is already open, the desktop window refreshes after a forwarded
 | Agent Board window running | `agent-board` forwards to it, the live board updates. |
 | Nothing running | `agent-board` uses a one-off in-memory copy, output is correct but nothing persists and the UI does not open. |
 
-For changes the user should see, start Agent Board first (`go tool mygo dev`, `just dev`, or `agent-board` with no subcommands), then use `agent-board list` and `agent-board move`.
+For changes the user should see, start Agent Board first (`just dev`, `just run`, or `agent-board` with no subcommands), then use `agent-board list` and `agent-board move`.
 
 ## Remote sync
 
@@ -55,6 +61,6 @@ How-to: `docs/sync.md`. Connectors: `docs/connectors/jira.md`, `docs/connectors/
 - `work item not found` - check KEY with `agent-board list`.
 - `runs only in the Agent Board window` - fetch, pull, and push are not CLI commands.
 
-## MyGo UI automation
+## Desktop UI automation
 
-To click and drag in the native window, use the `mygo-skills` skill, not `agent-board`.
+To read and drive the native window (snapshots, clicks, screenshots), use **agent-browser**: `agent-browser skills get core`, then `agent-browser skills get electron`. Agent Board setup: `.agents/skills/agent-board/references/desktop-ui.md`. Prefer `agent-board list`/`move` when you only need card state.
