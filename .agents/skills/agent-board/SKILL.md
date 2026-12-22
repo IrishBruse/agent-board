@@ -12,6 +12,6 @@ agent-board skills get core        # loop, forwarding, errors
 agent-board skills get reference   # command reference (docs/cli.md)
 ```
 
-Use the `agent-board` command on `PATH`. In this repository, `bin/agent-board` is the dev shim (same as the installed binary).
+Use `agent-board` on `PATH`, or `go run ./cmd/agent-board` from this repository.
 
 Human-readable reference also lives in `docs/cli.md` at the repository root.

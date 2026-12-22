@@ -9,22 +9,22 @@ sync-cli-doc:
 
 # Start the MyGo development app with live reload.
 dev:
-    ./bin/agent-board-dev
+    go tool mygo dev
 
 # List board items.
 list:
-    ./bin/agent-board list
+    go run ./cmd/agent-board list
 
 # Move a board item. Example: just move SCRUM-8 "In Review"
 move key status:
-    ./bin/agent-board move {{key}} "{{status}}"
+    go run ./cmd/agent-board move {{key}} "{{status}}"
 
 # Print agent guide from the agent-board CLI.
 board-skills:
-    ./bin/agent-board skills get core
+    go run ./cmd/agent-board skills get core
 
 # Exercise CLI forwarding and board updates against a running dev app.
 check:
-    ./bin/agent-board list
-    ./bin/agent-board move SCRUM-8 "In Review"
-    ./bin/agent-board list
+    go run ./cmd/agent-board list
+    go run ./cmd/agent-board move SCRUM-8 "In Review"
+    go run ./cmd/agent-board list

@@ -38,7 +38,7 @@ When Agent Board is already open, the desktop window refreshes after a forwarded
 | Agent Board window running | `agent-board` forwards to it, the live board updates. |
 | Nothing running | `agent-board` uses a one-off in-memory copy, output is correct but nothing persists and the UI does not open. |
 
-For changes the user should see, start Agent Board first (`agent-board-dev` or `agent-board` with no subcommands), then use `agent-board list` and `agent-board move`.
+For changes the user should see, start Agent Board first (`go tool mygo dev`, `just dev`, or `agent-board` with no subcommands), then use `agent-board list` and `agent-board move`.
 
 ## Remote sync
 
