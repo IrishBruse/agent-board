@@ -1,4 +1,4 @@
-tickets/
+/tickets/
 .agent-board/working.json
 .agent-board/upstream.json
 .agent-board/remote.json

@@ -15,7 +15,7 @@ const cliName = "agent-board"
 
 // Usage reports that no command was given.
 func Usage() error {
-	return fmt.Errorf("usage: %s list | show <key> | create <title> | edit <key> | delete <key> | move <key> <status> | tickets init | sync …", cliName)
+	return fmt.Errorf("usage: %s list | show <key> | create <title> | edit <key> | delete <key> | archive <key> | unarchive <key> | move <key> <status> | tickets init | sync …", cliName)
 }
 
 // Run executes one board command and writes its result to out.
@@ -66,6 +66,10 @@ func Run(args []string, store board.Store, out io.Writer) error {
 		}
 		_, err := fmt.Fprintf(out, "Deleted %s\n", args[1])
 		return err
+	case "archive":
+		return runSetArchived(args[1:], store, out, true)
+	case "unarchive":
+		return runSetArchived(args[1:], store, out, false)
 	case "move":
 		if len(args) != 3 {
 			return errorsUsage("move <key> <status>")
@@ -80,8 +84,27 @@ func Run(args []string, store board.Store, out io.Writer) error {
 		_, err := fmt.Fprintf(out, "Moved %s to %s\n", args[1], status)
 		return err
 	default:
-		return fmt.Errorf("unknown command %q (use list, show, create, edit, delete, move, tickets, or sync)", args[0])
+		return fmt.Errorf("unknown command %q (use list, show, create, edit, delete, archive, unarchive, move, tickets, or sync)", args[0])
 	}
+}
+
+func runSetArchived(args []string, store board.Store, out io.Writer, archived bool) error {
+	name := "archive"
+	if !archived {
+		name = "unarchive"
+	}
+	if len(args) != 1 {
+		return errorsUsage(name + " <key>")
+	}
+	if err := store.SetArchived(args[0], archived); err != nil {
+		return err
+	}
+	verb := "Archived"
+	if !archived {
+		verb = "Unarchived"
+	}
+	_, err := fmt.Fprintf(out, "%s %s\n", verb, args[0])
+	return err
 }
 
 func runCreate(args []string, store board.Store, out io.Writer) error {

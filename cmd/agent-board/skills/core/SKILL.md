@@ -33,7 +33,7 @@ agent-board skills get reference # full command reference (docs/cli.md)
 
 1. `agent-board tickets init` once per repo that should keep cards in git.
 2. `agent-board list` - tab-separated KEY, STATUS, TITLE.
-3. `agent-board create`, `show`, `edit`, `delete`, or `move` as needed.
+3. `agent-board create`, `show`, `edit`, `delete`, `archive`, `unarchive`, or `move` as needed.
    Status is `To Do`, `In Progress`, `In Review`, or `Done` (hyphens instead of spaces are fine).
 4. `agent-board list` again when you want to verify.
 
@@ -67,7 +67,7 @@ Command list: `agent-board skills get reference`.
 
 ## Errors you will see
 
-- `unknown command` - `list`, `show`, `create`, `edit`, `delete`, `move`, `tickets`, and `sync` exist today.
+- `unknown command` - `list`, `show`, `create`, `edit`, `delete`, `archive`, `unarchive`, `move`, `tickets`, and `sync` exist today.
 - `unknown status` - use one of the four column names.
 - `work item not found` - check KEY with `agent-board list`.
 - `runs only in the Agent Board window` - fetch, pull, and push are not CLI commands.

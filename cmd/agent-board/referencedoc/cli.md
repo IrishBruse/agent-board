@@ -2,7 +2,7 @@
 
 <!-- Embedded at cmd/agent-board/referencedoc/cli.md — run `just sync-cli-doc` after edits. -->
 
-The `agent-board` command lists work items, creates, edits, and deletes them, and moves them between Kanban columns.
+The `agent-board` command lists work items, creates, edits, deletes, and archives them, and moves them between Kanban columns.
 It uses the same status names as the Agent Board desktop app.
 With no subcommands, it opens the desktop window.
 
@@ -39,7 +39,7 @@ Exit code 0 on success.
 
 Creates `.agent-board/tickets/` in the current git repo and `.agent-board/project.json` for project settings.
 After that, local cards are frontmatter markdown files named `<KEY>.md`.
-The CLI writes those files on `create`, `edit`, `move`, and `delete`.
+The CLI writes those files on `create`, `edit`, `move`, `delete`, `archive`, and `unarchive`.
 
 ### `agent-board show <key>`
 
@@ -66,6 +66,19 @@ Repeat `--label` to replace the label list.
 
 Removes a card from the board and deletes its markdown file when tickets use `.agent-board/tickets/`.
 Prints `Deleted <KEY>`.
+
+### `agent-board archive <key>`
+
+Hides a card from the board and from `list`.
+When tickets use `.agent-board/tickets/`, the markdown file moves to `.agent-board/tickets/archive/`.
+`show` still prints the card, including `ARCHIVED	true`.
+Prints `Archived <KEY>`.
+
+### `agent-board unarchive <key>`
+
+Restores an archived card to the board and to `list`.
+When tickets use `.agent-board/tickets/`, the markdown file moves back to `.agent-board/tickets/`.
+Prints `Unarchived <KEY>`.
 
 ### `agent-board move <key> <status>`
 
@@ -128,11 +141,11 @@ When a packaged desktop app is already running, a later `agent-board list` or `a
 The first process runs the command and refreshes the board view.
 
 `just dev` uses a separate development instance lock, so the CLI writes the store on disk.
-The open window reloads that store about every 400 ms, including after `create`, `edit`, `delete`, `move`, and archive.
+The open window reloads that store about every 400 ms, including after `create`, `edit`, `delete`, `archive`, `unarchive`, and `move`.
 
 When no instance is running, `agent-board` opens the project for the current directory and writes the local store (`.agent-board/tickets/*.md` after `tickets init`, otherwise `board.json` under the XDG project directory).
 
-When the window is running, start a matching build so forwarded `create`, `edit`, and `show` exist in that process.
+When the window is running, start a matching build so forwarded `create`, `edit`, `archive`, and `show` exist in that process.
 
 ## Exit codes
 
