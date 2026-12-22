@@ -1,42 +1,42 @@
-# Agent Board desktop UI (agent-browser)
+# Agent Board desktop UI (mygo-automation)
 
-Drive the native window with [agent-browser](https://agent-browser.dev/) over Chrome DevTools, not `agent-board list`/`move`.
+Drive the native MyGo window with [mygo-automation](https://github.com/egoist/mygo/tree/main/plugins/automation/cmd/mygo-automation), not `agent-board list`/`move`.
 
 ## Install
 
 ```sh
 just install
-npm i -g agent-browser && agent-browser install
+go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation
 ```
-
-Load workflow docs from the CLI (they match the installed version):
 
 ```sh
-agent-browser skills get core
-agent-browser skills get electron
+mygo-automation skills
 ```
 
-## Start Agent Board with CDP
+## Start Agent Board with automation
 
-Quit any running Agent Board window (single-instance lock), then launch with a remote debugging port:
+Quit any running Agent Board window (single-instance lock), then launch an **e2e** build with a socket path:
 
 ```sh
-agent-board --remote-debugging-port=9333
+just build-screenshot /tmp/agent-board-e2e
+SOCK="${XDG_RUNTIME_DIR:-/tmp}/agent-board.sock"
+rm -f "$SOCK"
+MYGO_AUTOMATION="$SOCK" /tmp/agent-board-e2e
 ```
 
-For live reload during UI work, use the same flag with `just dev` if your shell forwards app args, or run a built binary from `just build-screenshot`.
+Use the repository root as the working directory when capturing README screenshots (`just update-screenshots` does this for you).
 
 ## Connect and drive
 
 ```sh
-agent-browser connect 9333
-agent-browser snapshot -i
-agent-browser click @e2
-agent-browser wait --text "Add MCP"
-agent-browser screenshot /tmp/board.png
+mygo-automation open --socket "$SOCK"
+mygo-automation snapshot -i
+mygo-automation press key=AGENT-4 --settle
+mygo-automation wait --text "Make a local board you can actually use"
+mygo-automation screenshot /tmp/ticket.png
 ```
 
-Re-snapshot after every click that opens a dialog or changes the tree; `@eN` refs go stale when the UI updates.
+Re-snapshot after every press that opens a dialog or changes the tree; `@eN` refs go stale when the UI updates.
 
 ## When to use the CLI instead
 

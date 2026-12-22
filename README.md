@@ -9,7 +9,7 @@ Drag a work item card to another column to change its status.
 
 Click a card to open the work item.
 
-![Work item dialog for SCRUM-8 Add MCP](docs/screenshots/ticket.png)
+![Work item dialog for AGENT-4 Make a local board you can actually use](docs/screenshots/ticket.png)
 
 **Push…** opens a dialog to connect GitHub or Jira and review the plan before anything is sent.
 

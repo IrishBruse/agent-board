@@ -7,7 +7,14 @@ import (
 	"testing"
 )
 
+func testDataDir(t *testing.T) {
+	t.Helper()
+	base := t.TempDir()
+	t.Setenv("XDG_DATA_HOME", base)
+}
+
 func TestSaveSettingsWritesRepoFile(t *testing.T) {
+	testDataDir(t)
 	root := t.TempDir()
 	git := filepath.Join(root, ".git")
 	if err := os.Mkdir(git, 0o755); err != nil {
@@ -37,6 +44,7 @@ func TestSaveSettingsWritesRepoFile(t *testing.T) {
 }
 
 func TestOpenMergesRepoFile(t *testing.T) {
+	testDataDir(t)
 	root := t.TempDir()
 	git := filepath.Join(root, ".git")
 	if err := os.Mkdir(git, 0o755); err != nil {

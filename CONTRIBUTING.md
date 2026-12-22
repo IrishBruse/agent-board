@@ -30,7 +30,7 @@ npm i -g agent-browser && agent-browser install
 just update-screenshots
 ```
 
-The script builds Agent Board, launches it with Chrome DevTools remote debugging, and drives the window with `agent-browser` (see [desktop UI automation](.agents/skills/agent-board/references/desktop-ui.md)). Close any other Agent Board window first (single-instance lock). Optional env: `AGENT_BOARD_SCREENSHOT_ROOT` (app working directory), `AGENT_BOARD_SCREENSHOT_TICKET` (default `SCRUM-8`).
+The script builds Agent Board with the `e2e` tag (automation plugin), launches it with `MYGO_AUTOMATION`, and drives the window with `mygo-automation` (see [desktop UI automation](.agents/skills/agent-board/references/desktop-ui.md)). Close any other Agent Board window first (single-instance lock). Optional env: `AGENT_BOARD_SCREENSHOT_ROOT` (app working directory), `AGENT_BOARD_SCREENSHOT_TICKET` (default `AGENT-4`), `AGENT_BOARD_SCREENSHOT_TITLE`.
 
 ## Docs
 

@@ -35,7 +35,17 @@ func NewMarkdownStore(dir, prefix string) *MarkdownStore {
 }
 
 func (s *MarkdownStore) List() []Item {
-	entries, err := os.ReadDir(s.dir)
+	var items []Item
+	items = append(items, s.listDir(s.dir, false)...)
+	items = append(items, s.listDir(s.archiveDir(), true)...)
+	sort.Slice(items, func(i, j int) bool {
+		return ticketLess(items[i].Key, items[j].Key)
+	})
+	return items
+}
+
+func (s *MarkdownStore) listDir(dir string, archived bool) []Item {
+	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil
 	}
@@ -44,27 +54,24 @@ func (s *MarkdownStore) List() []Item {
 		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".md") {
 			continue
 		}
-		item, err := readTicketFile(filepath.Join(s.dir, entry.Name()))
+		item, err := readTicketFile(filepath.Join(dir, entry.Name()))
 		if err != nil {
 			continue
 		}
+		if archived {
+			item.Archived = true
+		}
 		items = append(items, item)
 	}
-	sort.Slice(items, func(i, j int) bool {
-		return ticketLess(items[i].Key, items[j].Key)
-	})
 	return items
 }
 
 func (s *MarkdownStore) Get(key string) (Item, error) {
-	item, err := readTicketFile(s.path(key))
+	path, err := s.locatePath(key)
 	if err != nil {
-		if os.IsNotExist(err) {
-			return Item{}, fmt.Errorf("work item not found: %s", key)
-		}
 		return Item{}, err
 	}
-	return item, nil
+	return s.readAt(path)
 }
 
 func (s *MarkdownStore) Create(title string, status Status) (Item, error) {
@@ -86,7 +93,7 @@ func (s *MarkdownStore) Create(title string, status Status) (Item, error) {
 		Title:  title,
 		Status: status,
 	}
-	if err := writeTicketFile(s.path(item.Key), item); err != nil {
+	if err := writeTicketFile(s.activePath(item.Key), item); err != nil {
 		return Item{}, err
 	}
 	return item, nil
@@ -102,10 +109,11 @@ func (s *MarkdownStore) Update(item Item) error {
 		return fmt.Errorf("unknown status %q", item.Status)
 	}
 	item.Status = status
-	if _, err := s.Get(item.Key); err != nil {
+	path, err := s.locatePath(item.Key)
+	if err != nil {
 		return err
 	}
-	return writeTicketFile(s.path(item.Key), item)
+	return writeTicketFile(path, item)
 }
 
 func (s *MarkdownStore) Move(key string, status Status) error {
@@ -118,16 +126,71 @@ func (s *MarkdownStore) Move(key string, status Status) error {
 }
 
 func (s *MarkdownStore) SetArchived(key string, archived bool) error {
-	item, err := s.Get(key)
+	path, err := s.locatePath(key)
 	if err != nil {
 		return err
 	}
-	item.Archived = archived
-	return writeTicketFile(s.path(item.Key), item)
+	item, err := s.readAt(path)
+	if err != nil {
+		return err
+	}
+	inArchive := ticketPathInArchive(path, s.archiveDir())
+	if archived == inArchive {
+		item.Archived = archived
+		return nil
+	}
+	var dst string
+	if archived {
+		if err := os.MkdirAll(s.archiveDir(), 0o755); err != nil {
+			return err
+		}
+		dst = s.archivedPath(key)
+	} else {
+		dst = s.activePath(key)
+	}
+	if err := writeTicketFile(dst, item); err != nil {
+		return err
+	}
+	if path != dst {
+		return os.Remove(path)
+	}
+	return nil
 }
 
-func (s *MarkdownStore) path(key string) string {
+func (s *MarkdownStore) archiveDir() string {
+	return filepath.Join(s.dir, "archive")
+}
+
+func (s *MarkdownStore) activePath(key string) string {
 	return filepath.Join(s.dir, key+".md")
+}
+
+func (s *MarkdownStore) archivedPath(key string) string {
+	return filepath.Join(s.archiveDir(), key+".md")
+}
+
+func (s *MarkdownStore) locatePath(key string) (string, error) {
+	if p := s.activePath(key); fileExists(p) {
+		return p, nil
+	}
+	if p := s.archivedPath(key); fileExists(p) {
+		return p, nil
+	}
+	return "", fmt.Errorf("work item not found: %s", key)
+}
+
+func (s *MarkdownStore) readAt(path string) (Item, error) {
+	item, err := readTicketFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return Item{}, fmt.Errorf("work item not found: %s", strings.TrimSuffix(filepath.Base(path), ".md"))
+		}
+		return Item{}, err
+	}
+	if ticketPathInArchive(path, s.archiveDir()) {
+		item.Archived = true
+	}
+	return item, nil
 }
 
 func (s *MarkdownStore) nextKey() string {
@@ -206,12 +269,12 @@ func readTicketFile(path string) (Item, error) {
 }
 
 func writeTicketFile(path string, item Item) error {
+	// Archive state is determined by tickets/archive/ on disk, not frontmatter.
 	meta := ticketFront{
-		Key:      item.Key,
-		Title:    item.Title,
-		Status:   string(item.Status),
-		Labels:   append([]string(nil), item.Labels...),
-		Archived: item.Archived,
+		Key:    item.Key,
+		Title:  item.Title,
+		Status: string(item.Status),
+		Labels: append([]string(nil), item.Labels...),
 	}
 	front, err := yaml.Marshal(meta)
 	if err != nil {
@@ -231,6 +294,16 @@ func writeTicketFile(path string, item Item) error {
 		return err
 	}
 	return os.Rename(tmp, path)
+}
+
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}
+
+func ticketPathInArchive(path, archiveDir string) bool {
+	rel, err := filepath.Rel(filepath.Clean(archiveDir), filepath.Clean(path))
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 func splitFrontmatter(b []byte) (front, body []byte, err error) {

@@ -30,7 +30,7 @@ migrate-ui-write:
 
 # Production binary for screenshot capture (see scripts/update_screenshots.py).
 build-screenshot OUT="/tmp/agent-board-screenshots":
-    go build -o {{OUT}} ./cmd/agent-board
+    go build -tags e2e -o {{OUT}} ./cmd/agent-board
 
 # Copy docs/cli.md into the agent-board embed tree.
 sync-cli-doc:

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Capture README UI screenshots with agent-browser.
+"""Capture README UI screenshots with mygo-automation.
 
-Requires a graphical session, `just`, and `agent-browser` on PATH.
-Builds Agent Board via `just build-screenshot`, launches it with remote
-debugging, connects agent-browser, drives three flows, then writes
-docs/screenshots/*.png.
+Requires a graphical session, `just`, and `mygo-automation` on PATH.
+Builds Agent Board with the e2e tag (automation plugin), launches it with
+MYGO_AUTOMATION, drives three flows, then writes docs/screenshots/*.png.
 """
 
 from __future__ import annotations
@@ -13,7 +12,6 @@ import os
 import re
 import shutil
 import signal
-import socket
 import subprocess
 import sys
 import tempfile
@@ -22,9 +20,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO_ROOT / "docs" / "screenshots"
-CDP_PORT = int(os.environ.get("AGENT_BOARD_SCREENSHOT_CDP_PORT", "9333"))
-TICKET_KEY = os.environ.get("AGENT_BOARD_SCREENSHOT_TICKET", "SCRUM-8")
-TICKET_TITLE = os.environ.get("AGENT_BOARD_SCREENSHOT_TITLE", "Add MCP")
+TICKET_KEY = os.environ.get("AGENT_BOARD_SCREENSHOT_TICKET", "AGENT-4")
+TICKET_TITLE = os.environ.get(
+    "AGENT_BOARD_SCREENSHOT_TITLE", "Make a local board you can actually use"
+)
 APP_CWD = Path(os.environ.get("AGENT_BOARD_SCREENSHOT_ROOT", REPO_ROOT))
 STARTUP_TIMEOUT = float(os.environ.get("AGENT_BOARD_SCREENSHOT_STARTUP_S", "90"))
 
@@ -39,33 +38,37 @@ def die(msg: str, code: int = 1) -> None:
 def require_tools() -> None:
     if not shutil.which("just"):
         die("just not found on PATH")
-    if not shutil.which("agent-browser"):
+    if not shutil.which("mygo-automation"):
         die(
-            "agent-browser not found; install with "
-            "npm i -g agent-browser && agent-browser install"
+            "mygo-automation not found; install with "
+            "go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation"
         )
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         die("DISPLAY is unset; screenshots need a running graphical session")
 
 
-def ab(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+def ma(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["agent-browser", *args],
+        ["mygo-automation", *args],
         text=True,
         capture_output=True,
         check=check,
     )
 
 
-def ab_ok(*args: str, check: bool = True) -> str:
-    p = ab(*args, check=False)
+def ma_ok(*args: str, check: bool = True) -> str:
+    p = ma(*args, check=False)
     if check and p.returncode != 0:
-        die(p.stderr.strip() or p.stdout.strip() or f"agent-browser failed: {args}")
+        die(p.stderr.strip() or p.stdout.strip() or f"mygo-automation failed: {args}")
     return p.stdout
 
 
 def snapshot_interactive() -> str:
-    return ab_ok("snapshot", "-i")
+    return ma_ok("snapshot", "-i")
+
+
+def press_ref(ref: str) -> None:
+    ma_ok("press", ref, "--settle")
 
 
 def click_label(label: str) -> None:
@@ -77,38 +80,38 @@ def click_label(label: str) -> None:
         m = REF_RE.match(line.strip())
         if not m:
             continue
-        ab_ok("click", m.group(1))
-        ab_ok("wait", "300")
+        press_ref(m.group(1))
         return
-    die(f"no control with label {label!r}; run snapshot -i to inspect")
+    die(f"no control with label {label!r}; run mygo-automation snapshot -i to inspect")
 
 
 def wait_text(text: str) -> None:
-    ab_ok("wait", "--text", text)
+    ma_ok("wait", "--text", text)
 
 
 def screenshot(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    ab_ok("screenshot", str(path))
+    ma_ok("screenshot", str(path))
 
 
-def port_open(port: int) -> bool:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.settimeout(0.2)
-        return sock.connect_ex(("127.0.0.1", port)) == 0
+def socket_path(tmp: str) -> Path:
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    if runtime:
+        return Path(runtime) / "agent-board-screenshots.sock"
+    return Path(tmp) / "agent-board-automation.sock"
 
 
-def wait_cdp(port: int, proc: subprocess.Popen[bytes], timeout: float) -> None:
+def wait_socket(sock: Path, proc: subprocess.Popen[bytes], timeout: float) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if proc.poll() is not None:
-            die(f"app exited with code {proc.returncode} before CDP port was ready")
-        if port_open(port):
-            p = ab("connect", str(port), check=False)
-            if p.returncode == 0:
-                return
+            err = proc.stderr.read().decode() if proc.stderr else ""
+            die(f"app exited with code {proc.returncode} before automation socket was ready\n{err}")
+        if sock.is_socket():
+            ma_ok("open", "--socket", str(sock))
+            return
         time.sleep(0.2)
-    die(f"timed out waiting for agent-browser connect on port {port}")
+    die(f"timed out waiting for automation socket {sock}")
 
 
 def main() -> None:
@@ -118,7 +121,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="agent-board-screenshots-") as tmp:
         binary = Path(tmp) / "agent-board"
         build = subprocess.run(
-            ["just", "build-screenshot", f"OUT={binary}"],
+            ["just", "build-screenshot", str(binary)],
             cwd=REPO_ROOT,
             text=True,
             capture_output=True,
@@ -126,35 +129,42 @@ def main() -> None:
         if build.returncode != 0:
             die(build.stderr.strip() or build.stdout.strip() or "just build-screenshot failed")
 
+        sock = socket_path(tmp)
+        sock.unlink(missing_ok=True)
+        env = os.environ.copy()
+        env["MYGO_AUTOMATION"] = str(sock)
+
         app = subprocess.Popen(
-            [str(binary), f"--remote-debugging-port={CDP_PORT}"],
+            [str(binary)],
             cwd=APP_CWD,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
+            env=env,
         )
 
         def cleanup() -> None:
+            ma("close", check=False)
             if app.poll() is None:
                 app.send_signal(signal.SIGTERM)
                 try:
                     app.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     app.kill()
+            sock.unlink(missing_ok=True)
 
         try:
-            wait_cdp(CDP_PORT, app, STARTUP_TIMEOUT)
-            ab_ok("wait", "--load", "domcontentloaded")
+            wait_socket(sock, app, STARTUP_TIMEOUT)
 
             screenshot(OUT_DIR / "board.png")
 
-            click_label(TICKET_KEY)
+            ma_ok("press", f"key={TICKET_KEY}", "--settle")
             wait_text(TICKET_TITLE)
             screenshot(OUT_DIR / "ticket.png")
             click_label("Close")
 
             click_label("Push…")
             click_label("GitHub")
-            wait_text("Connect a remote")
+            wait_text("Repository")
             screenshot(OUT_DIR / "push.png")
         finally:
             cleanup()

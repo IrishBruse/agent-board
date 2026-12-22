@@ -49,3 +49,42 @@ func TestMarkdownStoreRoundTrip(t *testing.T) {
 		t.Fatalf("next key %q", next.Key)
 	}
 }
+
+func TestMarkdownStoreArchiveMovesToSubfolder(t *testing.T) {
+	dir := t.TempDir()
+	s := NewMarkdownStore(dir, "AGENT")
+	item, err := s.Create("Archive me", Done)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetArchived(item.Key, true); err != nil {
+		t.Fatal(err)
+	}
+	if fileExists(filepath.Join(dir, item.Key+".md")) {
+		t.Fatal("active ticket file should be removed")
+	}
+	archPath := filepath.Join(dir, "archive", item.Key+".md")
+	if _, err := os.Stat(archPath); err != nil {
+		t.Fatalf("archived file: %v", err)
+	}
+	got, err := s.Get(item.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Archived {
+		t.Fatal("expected archived")
+	}
+	items := s.List()
+	if len(items) != 1 || !items[0].Archived {
+		t.Fatalf("list %+v", items)
+	}
+	if err := s.SetArchived(item.Key, false); err != nil {
+		t.Fatal(err)
+	}
+	if fileExists(archPath) {
+		t.Fatal("archived file should be gone")
+	}
+	if _, err := os.Stat(filepath.Join(dir, item.Key+".md")); err != nil {
+		t.Fatal(err)
+	}
+}

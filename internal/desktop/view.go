@@ -247,7 +247,7 @@ func boardColumn(
 ) {
 	over := ui.NewSignal(false)
 	col := ui.Column().Style(
-		s.Grow(1), s.MinWidth(270), s.MaxWidth(430), s.Height(s.Fill), s.Gap(12), s.Padding(12), s.Radius(12),
+		s.Grow(1), s.Shrink(1), s.Basis(0), s.MinWidth(0), s.Width(s.Fill), s.Height(s.Fill), s.Gap(12), s.Padding(12), s.Radius(12),
 		// Keep the border width constant so the drag-over highlight doesn't
 		// change the column's outer size and move its neighbors.
 		s.Background(s.Palette.Surface), s.BorderWidth(2), s.BorderColor(s.Palette.Border),
