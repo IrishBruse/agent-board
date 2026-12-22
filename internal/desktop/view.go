@@ -147,10 +147,6 @@ func header(reviewOpen *ui.Signal[bool], ws *syncboard.Dir, projectTitle *ui.Sig
 				runConnectorPull(ws, reloadBoard, pullNote.Set)
 			})
 			ui.Button("Push…").Style(toolbarButton).OnClick(func() { reviewOpen.Set(true) })
-			ui.Button("").Label("Kanban").Style(toolbarButton).OnClick(func() {}).Children(func() {
-				ui.Icon(kanbanIcon).Style(toolbarIcon)
-				ui.Text("Kanban").Style(s.FontSize(15))
-			})
 			ui.ButtonBase().Label("Search").Style(iconButton, s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).OnClick(func() {}).Children(func() {
 				ui.Icon(searchIcon).Style(toolbarIcon)
 			})

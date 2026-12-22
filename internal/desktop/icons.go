@@ -7,8 +7,7 @@ func strokeIcon(shapes string) *ui.SVG {
 }
 
 var (
-	boardIcon = strokeIcon(`<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>`)
-	kanbanIcon = strokeIcon(`<rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/>`)
+	boardIcon  = strokeIcon(`<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>`)
 	searchIcon = strokeIcon(`<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>`)
 	filterIcon = strokeIcon(`<path d="M3 6h18M7 12h10M10 18h4"/>`)
 	plusIcon   = strokeIcon(`<path d="M12 5v14M5 12h14"/>`)
