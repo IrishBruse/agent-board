@@ -10,15 +10,16 @@ import (
 	"hello-native/internal/board"
 	"hello-native/internal/command"
 	"hello-native/internal/desktop"
+	"hello-native/internal/syncboard"
 )
 
 func Run() error {
-	mygo.App.SetName("Localboard")
-	if !mygo.App.RequestSingleInstanceLock() {
+	mygoSetAppName()
+	if !requestSingleInstanceLock() {
 		return nil
 	}
 
-	store := board.NewMemoryStore()
+	store, ws := openBoard()
 	if len(os.Args) > 1 {
 		return command.Run(os.Args[1:], store, os.Stdout)
 	}
@@ -42,8 +43,24 @@ func Run() error {
 			Title:   "Localboard",
 			Width:   1440,
 			Height:  920,
-			Content: ui.View(desktop.BoardView(store, func(refresh func()) { refreshBoard = refresh })),
+			Content: ui.View(desktop.BoardView(store, ws, func(refresh func()) { refreshBoard = refresh })),
 		})
 	})
 	return mygo.App.Run()
 }
+
+func openBoard() (board.Store, *syncboard.Dir) {
+	ws, err := syncboard.Open(".localboard")
+	if err != nil || !ws.HasRemote() {
+		return board.NewMemoryStore(), nil
+	}
+	store, err := desktop.NewSyncedStore(ws)
+	if err != nil {
+		return board.NewMemoryStore(), nil
+	}
+	return store, ws
+}
+
+func mygoSetAppName() { mygo.App.SetName("Localboard") }
+
+func requestSingleInstanceLock() bool { return mygo.App.RequestSingleInstanceLock() }

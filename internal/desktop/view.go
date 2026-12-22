@@ -4,6 +4,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"hello-native/internal/board"
+	"hello-native/internal/syncboard"
 )
 
 var columns = []board.Status{board.ToDo, board.InProgress, board.InReview, board.Done}
@@ -16,13 +17,33 @@ var toolbarButton = s.Of(
 	ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
 )
 
+// Icons size from FontSize, not Width/Height (see ui.iconState.measureContent).
+var toolbarIcon = s.Of(s.FontSize(17), s.TextColor(s.Palette.Text))
+
 var iconButton = s.Of(
 	s.Width(34),
 	s.Height(34),
+	s.Padding(0),
+	s.Gap(0),
 	s.Align(s.Center),
 	s.Justify(s.Center),
 	s.Radius(9),
-	s.Background(s.Palette.Background),
+	s.Background(s.Transparent),
+	s.Hover(s.Background(s.Palette.SurfaceHover)),
+	s.Pressed(s.Background(s.Palette.SurfacePressed)),
+	s.Cursor(s.CursorPointer),
+	ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
+)
+
+var columnIconButton = s.Of(
+	s.Width(28),
+	s.Height(28),
+	s.Padding(0),
+	s.Gap(0),
+	s.Align(s.Center),
+	s.Justify(s.Center),
+	s.Radius(7),
+	s.Background(s.Transparent),
 	s.Hover(s.Background(s.Palette.SurfaceHover)),
 	s.Pressed(s.Background(s.Palette.SurfacePressed)),
 	s.Cursor(s.CursorPointer),
@@ -51,33 +72,49 @@ var tagStyle = s.Of(
 	s.Hover(s.Background(s.Palette.SurfaceHover)),
 )
 
-func BoardView(store board.Store, registerRefresh func(func())) func() {
+func BoardView(store board.Store, ws *syncboard.Dir, registerRefresh func(func())) func() {
 	return func() {
 		items := ui.NewSignalFunc(store.List(), nil)
-		registerRefresh(func() { items.Set(store.List()) })
+		refresh := func() {
+			if synced, ok := store.(*syncedStore); ok {
+				_ = synced.Reload()
+			}
+			items.Set(store.List())
+		}
+		registerRefresh(refresh)
+		reviewOpen := ui.NewSignal(false)
 		ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(16), s.Background(s.Palette.Background))).Children(func() {
-			header()
+			header(reviewOpen)
+			reviewDialog(reviewOpen, ws, refresh)
 			ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(14), s.Padding(16), s.Overflow(s.ScrollX))).Children(func() {
 				for _, column := range columns {
 					boardColumn(items, store, column)
 				}
-				ui.Box().Style(s.Of(s.Width(42), s.Height(s.Fill), s.Align(s.Center), s.Padding(8))).Children(func() {
-					ui.Text("+").Style(s.FontSize(24))
+				ui.Box().Style(s.Of(s.Width(42), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+					ui.Icon(plusIcon).Style(s.FontSize(22), s.TextColor(s.Palette.TextMuted))
 				})
 			})
 		})
 	}
 }
 
-func header() {
+func header(reviewOpen *ui.Signal[bool]) {
 	ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(68), s.Padding(16), s.Gap(10), s.Align(s.Center), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))).Children(func() {
-		ui.Text("◫").Style(s.FontSize(20), s.TextColor(s.Palette.Accent))
+		ui.Icon(boardIcon).Style(s.FontSize(22), s.TextColor(s.Palette.Accent))
 		ui.Text("Board").Style(s.FontSize(18), s.FontWeight(s.Bold))
 		ui.Text("49").Style(s.Of(s.Padding(3, 8), s.Radius(999), s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Accent), s.FontSize(13), s.FontWeight(s.Bold)))
 		ui.Spacer()
-		ui.Button("▤  Kanban").Style(toolbarButton).OnClick(func() {})
-		ui.Button("⌕").Style(iconButton, s.FontSize(20)).OnClick(func() {})
-		ui.Button("☷").Style(iconButton).OnClick(func() {})
+		ui.Button("Push…").Style(toolbarButton).OnClick(func() { reviewOpen.Set(true) })
+		ui.Button("").Label("Kanban").Style(toolbarButton).OnClick(func() {}).Children(func() {
+			ui.Icon(kanbanIcon).Style(toolbarIcon)
+			ui.Text("Kanban").Style(s.FontSize(15))
+		})
+		ui.ButtonBase().Label("Search").Style(iconButton, s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).OnClick(func() {}).Children(func() {
+			ui.Icon(searchIcon).Style(toolbarIcon)
+		})
+		ui.ButtonBase().Label("Filter").Style(iconButton, s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).OnClick(func() {}).Children(func() {
+			ui.Icon(filterIcon).Style(toolbarIcon)
+		})
 		ui.PrimaryButton("Add work item").OnClick(func() {})
 	})
 }
@@ -100,12 +137,16 @@ func boardColumn(items *ui.Signal[[]board.Item], store board.Store, column board
 	itemCount := ui.NewMemo(func() int { return board.Count(items.Get(), column) })
 	col.Children(func() {
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(36), s.Gap(8), s.Align(s.Center))).Children(func() {
-			ui.Text(statusIcon(column)).Style(s.FontSize(16))
+			ui.Icon(statusIcon(column)).Style(s.FontSize(16), s.TextColor(s.Palette.TextMuted))
 			ui.Text(string(column)).Style(s.FontSize(16), s.FontWeight(s.Bold), s.NoWrap(true))
-			ui.Textf("%d", itemCount).Style(s.FontSize(13), s.NoWrap(true))
+			ui.Textf("%d", itemCount).Style(s.FontSize(13), s.NoWrap(true), s.TextColor(s.Palette.TextMuted))
 			ui.Spacer()
-			ui.Button("＋").Style(iconButton, s.FontSize(18), s.Padding(0)).OnClick(func() {})
-			ui.Button("⋯").Style(iconButton, s.FontSize(22), s.Padding(0)).OnClick(func() {})
+			ui.ButtonBase().Label("Add task").Style(columnIconButton).OnClick(func() {}).Children(func() {
+				ui.Icon(plusIcon).Style(s.FontSize(16))
+			})
+			ui.ButtonBase().Label("Column menu").Style(columnIconButton).OnClick(func() {}).Children(func() {
+				ui.Icon(dotsIcon).Style(s.FontSize(16))
+			})
 		})
 		ui.ScrollView().Style(s.Grow(1)).Children(func() {
 			ui.Dynamic(func() {
@@ -116,7 +157,10 @@ func boardColumn(items *ui.Signal[[]board.Item], store board.Store, column board
 						}
 					}
 					if column != board.InReview {
-						ui.Button("＋  New task").Style(s.Of(s.Width(s.Fill), s.Padding(10), s.Radius(7), s.TextColor(s.Palette.TextMuted), s.Hover(s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Text)), s.Cursor(s.CursorPointer))).OnClick(func() {})
+						ui.Button("").Label("New task").Style(s.Of(s.Width(s.Fill), s.Padding(10), s.Radius(7), s.Gap(6), s.TextColor(s.Palette.TextMuted), s.Hover(s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Text)), s.Cursor(s.CursorPointer))).OnClick(func() {}).Children(func() {
+							ui.Icon(plusIcon).Style(s.FontSize(14))
+							ui.Text("New task")
+						})
 					}
 				})
 			})
@@ -137,22 +181,31 @@ func card(item board.Item) {
 			ui.Text(item.Key).Style(s.FontSize(13))
 		})
 		ui.Text(item.Title).Style(s.FontSize(16), s.FontWeight(s.Bold))
-		ui.Row().Style(s.Of(s.Gap(6), s.Wrap(true))).Children(func() {
-			ui.Text("▤  ▮▮▮").Style(tagStyle)
+		ui.Row().Style(s.Of(s.Gap(6), s.Wrap(true), s.Align(s.Center))).Children(func() {
+			ui.Row().Style(s.Of(tagStyle, s.Gap(4), s.Align(s.Center))).Children(func() {
+				ui.Icon(checklistIcon).Style(s.FontSize(12))
+			})
 			for _, label := range item.Labels {
-				ui.Text("● " + label).Style(tagStyle)
+				ui.Row().Style(s.Of(tagStyle, s.Gap(4), s.Align(s.Center))).Children(func() {
+					ui.Icon(tagDotIcon).Style(s.FontSize(8), s.TextColor(s.Palette.Accent))
+					ui.Text(label)
+				})
 			}
 		})
 	})
 }
 
-func statusIcon(column board.Status) string {
+func statusIcon(column board.Status) *ui.SVG {
 	switch column {
 	case board.ToDo:
-		return "◯"
+		return todoIcon
+	case board.InProgress:
+		return inProgressIcon
+	case board.InReview:
+		return inReviewIcon
 	case board.Done:
-		return "✓"
+		return doneIcon
 	default:
-		return "◷"
+		return todoIcon
 	}
 }

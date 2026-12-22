@@ -10,12 +10,17 @@ Requires Go 1.27.3 or newer.
 go run ./cmd/localboard
 ```
 
-Launch the same app command with board arguments to list items or move one:
+### Board CLI
+
+The `board` command is the agent-oriented entry point. See [docs/cli.md](docs/cli.md) for the command reference and [docs/sync.md](docs/sync.md) for reviewing a Jira push before it runs.
 
 ```sh
-go run ./cmd/localboard list
-go run ./cmd/localboard move SCRUM-8 "In Review"
+go run ./cmd/board list
+go run ./cmd/board move SCRUM-8 "In Review"
+go run ./cmd/board skills get core
 ```
+
+`go run ./cmd/localboard list` forwards the same way when you pass subcommands to the desktop binary.
 
 When Localboard is already running, the command is forwarded to its process and
 the board updates in place. Statuses are `To Do`, `In Progress`, `In Review`,

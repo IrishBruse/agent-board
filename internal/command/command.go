@@ -10,12 +10,21 @@ import (
 	"hello-native/internal/board"
 )
 
+const cliName = "board"
+
+// Usage reports that no command was given.
+func Usage() error {
+	return fmt.Errorf("usage: %s list | move <key> <status> | sync …", cliName)
+}
+
 // Run executes one board command and writes its result to out.
 func Run(args []string, store board.Store, out io.Writer) error {
 	if len(args) == 0 {
-		return nil
+		return Usage()
 	}
 	switch args[0] {
+	case "sync":
+		return runSync(args[1:], out)
 	case "list":
 		if len(args) != 1 {
 			return errorsUsage("list")
@@ -45,7 +54,7 @@ func Run(args []string, store board.Store, out io.Writer) error {
 		_, err := fmt.Fprintf(out, "Moved %s to %s\n", args[1], status)
 		return err
 	default:
-		return fmt.Errorf("unknown command %q (use list or move)", args[0])
+		return fmt.Errorf("unknown command %q (use list, move, or sync)", args[0])
 	}
 }
 
@@ -58,4 +67,4 @@ func parseStatus(value string) (board.Status, bool) {
 	return "", false
 }
 
-func errorsUsage(usage string) error { return fmt.Errorf("usage: localboard %s", usage) }
+func errorsUsage(usage string) error { return fmt.Errorf("usage: %s %s", cliName, usage) }
