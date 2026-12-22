@@ -42,7 +42,7 @@ agent-board skills get core
 
 When Agent Board is already running, the command is forwarded to its process and the board updates in place.
 Statuses are `To Do`, `In Progress`, `In Review`, and `Done` (hyphens are accepted in place of spaces).
-After `agent-board tickets init`, local cards live as frontmatter markdown in `tickets/` and stay in git with the repo.
+After `agent-board tickets init`, local cards live as frontmatter markdown in `.agent-board/tickets/` and project settings in `.agent-board/project.json`, tracked in git with the repo.
 
 ## Project structure
 

@@ -6,6 +6,4 @@ labels:
     - plan
 ---
 
-Plan: docs/plans/cli-routing.md
-
 Headless list, move, create, show, and edit must use the project for the caller directory. Forwarded commands must use the working directory MyGo passes with the args.

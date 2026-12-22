@@ -11,7 +11,7 @@ Start from the repository root with `just install` so `agent-board` is on `PATH`
 
 ## Board tickets
 
-Board tickets in this repository are frontmatter markdown under `tickets/`.
+Board tickets in this repository are frontmatter markdown under `.agent-board/tickets/`.
 Create, edit, move, and inspect them with `agent-board` (`tickets init`, `create`, `show`, `edit`, `move`, `list`).
 The CLI writes those files.
 

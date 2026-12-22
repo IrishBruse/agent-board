@@ -131,6 +131,15 @@ func (d *Dir) SaveRemote(cfg RemoteConfig) error {
 	return writeJSON(d.path("remote.json"), cfg)
 }
 
+// ClearRemote removes remote.json so the board uses local storage only.
+func (d *Dir) ClearRemote() error {
+	err := os.Remove(d.path("remote.json"))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	return err
+}
+
 func (d *Dir) LoadUpstream() (Snapshot, error) {
 	var s Snapshot
 	err := readJSON(d.path("upstream.json"), &s)

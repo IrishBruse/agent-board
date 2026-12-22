@@ -3,18 +3,22 @@ package desktop
 import (
 	"strings"
 
+	"github.com/IrishBruse/agent-board/internal/project"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/IrishBruse/agent-board/internal/project"
+)
+
+const (
+	sidebarDefaultWidth float32 = 248
+	sidebarMinWidth     float32 = 180
+	sidebarMaxWidth     float32 = 480
 )
 
 var sidebarShell = s.Of(
-	s.Width(248),
+	s.Width(s.Fill),
 	s.Height(s.Fill),
 	s.Padding(14, 12),
 	s.Gap(14),
-	s.BorderWidth(0, 1, 0, 0),
-	s.BorderColor(s.Palette.Border),
 	s.Background(s.RGBA(30, 32, 40, 0.55).Over(s.Palette.Surface)),
 )
 

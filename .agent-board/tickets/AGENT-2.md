@@ -6,6 +6,4 @@ labels:
     - plan
 ---
 
-Plan: docs/plans/projects.md
-
 Resolve the git root, assign a stable project id, and keep a per-project board and key prefix.

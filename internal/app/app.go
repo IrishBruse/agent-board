@@ -127,7 +127,62 @@ func Run() error {
 				}
 
 				ui.Effect(reloadProjects)
-				desktop.BoardView(store, ws, title, activeID, projects, activateProject, onAddProject, connectRemote, func(refresh func()) {
+				loadSettings := func() (desktop.ProjectSettings, error) {
+					p, err := project.ByID(activeID.Peek())
+					if err != nil {
+						return desktop.ProjectSettings{}, err
+					}
+					return desktop.ProjectSettings{
+						Name:         p.Name,
+						KeyPrefix:    p.KeyPrefix,
+						UsesRepoFile: p.UsesRepoConfig(),
+					}, nil
+				}
+				saveSettings := func(name, keyPrefix string) error {
+					id := activeID.Peek()
+					p, err := project.ByID(id)
+					if err != nil {
+						return err
+					}
+					if err := p.SaveSettings(name, keyPrefix); err != nil {
+						return err
+					}
+					inner, err := loadBoardStore(p, ws.Peek())
+					if err != nil {
+						return err
+					}
+					store.Set(inner)
+					title.Set(p.Name)
+					if refreshBoard != nil {
+						refreshBoard()
+					}
+					reloadProjects()
+					return nil
+				}
+				disconnectRemote := func() error {
+					w := ws.Peek()
+					if w == nil {
+						return fmt.Errorf("sync workspace is not available")
+					}
+					if err := w.ClearRemote(); err != nil {
+						return err
+					}
+					p, err := project.ByID(activeID.Peek())
+					if err != nil {
+						return err
+					}
+					inner, err := loadBoardStore(p, w)
+					if err != nil {
+						return err
+					}
+					store.Set(inner)
+					if refreshBoard != nil {
+						refreshBoard()
+					}
+					return nil
+				}
+
+				desktop.BoardView(store, ws, title, activeID, projects, activateProject, onAddProject, connectRemote, loadSettings, saveSettings, disconnectRemote, func(refresh func()) {
 					refreshBoard = refresh
 				})()
 			}),

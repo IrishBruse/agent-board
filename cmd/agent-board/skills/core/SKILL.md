@@ -12,7 +12,7 @@ Status columns match the desktop app.
 
 Typical requests: list cards, create a ticket, read a key, move AGENT-3 to In Review, sync agent work with the board the user sees.
 
-Prefer `agent-board` over dragging in the UI and over editing `tickets/*.md` by hand.
+Prefer `agent-board` over dragging in the UI and over editing `.agent-board/tickets/*.md` by hand.
 
 ## Start here
 
@@ -46,7 +46,7 @@ When Agent Board is already open, the desktop window refreshes after a forwarded
 | Situation | What happens |
 | --- | --- |
 | Agent Board window running | `agent-board` forwards to it, the live board updates. |
-| Nothing running | `agent-board` opens the project for the current directory and writes `tickets/*.md` or the XDG `board.json`. |
+| Nothing running | `agent-board` opens the project for the current directory and writes `.agent-board/tickets/*.md` or the XDG `board.json`. |
 
 For changes the user should see in an open window, start Agent Board first (`just dev`, `just run`, or `agent-board` with no subcommands), then use the CLI.
 

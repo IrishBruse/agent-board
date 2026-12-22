@@ -1,3 +1,6 @@
-.agent-board/
+tickets/
+.agent-board/working.json
+.agent-board/upstream.json
+.agent-board/remote.json
 .mygo/
 bin/

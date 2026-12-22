@@ -4,11 +4,11 @@ import (
 	"slices"
 	"strings"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
 	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/project"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 )
 
 var columns = []board.Status{board.ToDo, board.InProgress, board.InReview, board.Done}
@@ -102,6 +102,9 @@ func BoardView(
 	onSelectProject func(string),
 	onAddProject func(),
 	connectRemote func() error,
+	loadSettings func() (ProjectSettings, error),
+	saveSettings func(name, keyPrefix string) error,
+	disconnectRemote func() error,
 	registerRefresh func(func()),
 ) func() {
 	return func() {
@@ -117,6 +120,7 @@ func BoardView(
 		}
 		registerRefresh(refresh)
 		reviewOpen := ui.NewSignal(false)
+		settingsOpen := ui.NewSignal(false)
 		pullNote := ui.NewSignal("")
 		remoteLinked := ui.NewMemo(func() bool {
 			w := ws.Get()
@@ -135,12 +139,15 @@ func BoardView(
 			createStatus.Set(status)
 			createOpen.Set(true)
 		}
-		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background))).Children(func() {
+		sidebarWidth := ui.NewSignal(sidebarDefaultWidth)
+		ui.Split(sidebarWidth, func() {
 			projectSidebar(activeProjectID, projects, projectFilter, onSelectProject, onAddProject)
+		}, func() {
 			ui.Column().Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Gap(16), s.MinWidth(0))).Children(func() {
 				ui.Dynamic(func() {
-					header(reviewOpen, ws.Get(), projectTitle, remoteLinked, pullNote, refresh, boardQuery, labelFilter, items, createOpen, openCreate)
+					header(reviewOpen, settingsOpen, ws.Get(), projectTitle, remoteLinked, pullNote, refresh, boardQuery, labelFilter, items, createOpen, openCreate)
 					reviewDialog(reviewOpen, ws.Get(), linkRemote, refresh)
+					projectSettingsDialog(settingsOpen, ws.Get(), loadSettings, saveSettings, linkRemote, disconnectRemote)
 					ticketDialog(ticketOpen, ws.Get(), selectedKey, items, store, refresh)
 					createWorkItemDialog(createOpen, createStatus, store, refresh)
 				})
@@ -153,12 +160,17 @@ func BoardView(
 					})
 				})
 			})
-		})
+		}).Reset(sidebarDefaultWidth).Limits(ui.SplitLimits{
+			FirstMin:  sidebarMinWidth,
+			FirstMax:  sidebarMaxWidth,
+			SecondMin: 400,
+		}).Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background)))
 	}
 }
 
 func header(
 	reviewOpen *ui.Signal[bool],
+	settingsOpen *ui.Signal[bool],
 	ws *syncboard.Dir,
 	projectTitle *ui.Signal[string],
 	remoteLinked *ui.Memo[bool],
@@ -178,6 +190,11 @@ func header(
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(68), s.Padding(16), s.Gap(10), s.Align(s.Center))).Children(func() {
 			ui.Icon(boardIcon).Style(s.FontSize(22), s.TextColor(s.Palette.Accent))
 			ui.Text(projectTitle).Style(s.FontSize(18), s.FontWeight(s.Bold))
+			ui.ButtonBase().Label("Project settings").Style(toolbarIconControl).OnClick(func() {
+				settingsOpen.Set(true)
+			}).Children(func() {
+				ui.Icon(settingsIcon).Style(toolbarIcon)
+			})
 			ui.Dynamic(func() {
 				n := pullNote.Get()
 				if n == "" {

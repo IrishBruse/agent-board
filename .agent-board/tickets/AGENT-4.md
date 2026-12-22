@@ -6,6 +6,4 @@ labels:
     - plan
 ---
 
-Plan: docs/plans/local-board.md
-
 Local create, show, edit, move, search, and filter. Ticket view still needs edit and delete for local cards.

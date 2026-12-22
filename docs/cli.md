@@ -37,7 +37,7 @@ Exit code 0 on success.
 
 ### `agent-board tickets init`
 
-Creates `tickets/` in the current git repo.
+Creates `.agent-board/tickets/` in the current git repo and `.agent-board/project.json` for project settings.
 After that, local cards are frontmatter markdown files named `<KEY>.md`.
 The CLI writes those files on `create`, `edit`, and `move`.
 
@@ -122,7 +122,7 @@ Agent Board registers a single-instance lock under the name `AgentBoard`.
 When the desktop app is already running, a later `agent-board list` or `agent-board move` process forwards its arguments to the first process and exits.
 The first process runs the command against its in-memory store and refreshes the board view.
 
-When no instance is running, `agent-board` opens the project for the current directory and writes the local store (`tickets/*.md` after `tickets init`, otherwise `board.json` under the XDG project directory).
+When no instance is running, `agent-board` opens the project for the current directory and writes the local store (`.agent-board/tickets/*.md` after `tickets init`, otherwise `board.json` under the XDG project directory).
 
 When the window is running, start a matching build so forwarded `create`, `edit`, and `show` exist in that process.
 

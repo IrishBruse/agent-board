@@ -39,18 +39,23 @@ func (p *Project) Dir() string { return p.dir }
 // BoardPath is the local board file when no remote is linked.
 func (p *Project) BoardPath() string { return filepath.Join(p.dir, "board.json") }
 
-// TicketsDir is the repo directory for frontmatter markdown tickets.
-func (p *Project) TicketsDir() string { return filepath.Join(p.Root, "tickets") }
+// TicketsDir is the markdown ticket directory in the repo (.agent-board/tickets/).
+func (p *Project) TicketsDir() string {
+	return filepath.Join(repoWorkspace(p.Root), "tickets")
+}
 
-// HasTicketFiles reports whether the repo tickets directory exists.
+// HasTicketFiles reports whether the repo ticket directory exists.
 func (p *Project) HasTicketFiles() bool {
 	st, err := os.Stat(p.TicketsDir())
 	return err == nil && st.IsDir()
 }
 
-// InitTickets creates the repo tickets directory.
+// InitTickets creates .agent-board/tickets/ and project.json in the repo.
 func (p *Project) InitTickets() error {
-	return os.MkdirAll(p.TicketsDir(), 0o755)
+	if err := os.MkdirAll(p.TicketsDir(), 0o755); err != nil {
+		return err
+	}
+	return p.EnsureRepoConfig()
 }
 
 // Open finds or creates the project for root.
@@ -92,10 +97,25 @@ func Open(root string) (*Project, error) {
 			}
 		}
 	}
+	if err := migrateRepoLayout(canon); err != nil {
+		return nil, err
+	}
+	if rf, err := LoadRepoConfig(canon); err != nil {
+		return nil, err
+	} else if rf.Name != "" || rf.KeyPrefix != "" {
+		meta = mergeRepoIntoMeta(meta, rf)
+		if err := writeJSON(projPath, meta); err != nil {
+			return nil, err
+		}
+	}
+	p := &Project{Meta: meta, dir: dir}
+	if err := p.EnsureRepoConfig(); err != nil {
+		return nil, err
+	}
 	if err := upsertIndex(meta); err != nil {
 		return nil, err
 	}
-	return &Project{Meta: meta, dir: dir}, nil
+	return p, nil
 }
 
 // ByID returns a known project.

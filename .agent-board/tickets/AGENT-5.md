@@ -6,6 +6,4 @@ labels:
     - plan
 ---
 
-Plan: docs/plans/project-list.md
-
 Sidebar project list and add-project exist. Launch-to-list and last-project session state are still open.

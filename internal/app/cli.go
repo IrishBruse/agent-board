@@ -51,6 +51,9 @@ func runTickets(args []string, out io.Writer) error {
 	if err := p.InitTickets(); err != nil {
 		return err
 	}
+	if err := p.EnsureRepoConfig(); err != nil {
+		return err
+	}
 	_, err = fmt.Fprintf(out, "Tickets directory %s\n", p.TicketsDir())
 	return err
 }
