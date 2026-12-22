@@ -4,6 +4,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/IrishBruse/agent-board/internal/board"
+	"github.com/IrishBruse/agent-board/internal/project"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
@@ -72,9 +73,20 @@ var tagStyle = s.Of(
 	s.Hover(s.Background(s.Palette.SurfaceHover)),
 )
 
-func BoardView(store *StoreSwitch, ws *syncboard.Dir, connectRemote func() error, registerRefresh func(func())) func() {
+func BoardView(
+	store *StoreSwitch,
+	ws *ui.Signal[*syncboard.Dir],
+	projectTitle *ui.Signal[string],
+	activeProjectID *ui.Signal[string],
+	projects *ui.Signal[[]project.Meta],
+	onSelectProject func(string),
+	onAddProject func(),
+	connectRemote func() error,
+	registerRefresh func(func()),
+) func() {
 	return func() {
 		items := ui.NewSignalFunc(store.List(), nil)
+		filter := ui.NewSignal("")
 		refresh := func() {
 			store.ReloadSynced()
 			items.Set(store.List())
@@ -82,13 +94,12 @@ func BoardView(store *StoreSwitch, ws *syncboard.Dir, connectRemote func() error
 		registerRefresh(refresh)
 		reviewOpen := ui.NewSignal(false)
 		pullNote := ui.NewSignal("")
-		remoteLinked := ui.NewSignal(ws != nil && ws.HasRemote())
+		remoteLinked := ui.NewMemo(func() bool {
+			w := ws.Get()
+			return w != nil && w.HasRemote()
+		})
 		linkRemote := func() error {
-			if err := connectRemote(); err != nil {
-				return err
-			}
-			remoteLinked.Set(true)
-			return nil
+			return connectRemote()
 		}
 		ticketOpen := ui.NewSignal(false)
 		selectedKey := ui.NewSignal("")
@@ -96,27 +107,32 @@ func BoardView(store *StoreSwitch, ws *syncboard.Dir, connectRemote func() error
 			selectedKey.Set(item.Key)
 			ticketOpen.Set(true)
 		}
-		ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(16), s.Background(s.Palette.Background))).Children(func() {
-			header(reviewOpen, ws, remoteLinked, pullNote, refresh)
-			reviewDialog(reviewOpen, ws, linkRemote, refresh)
-			ticketDialog(ticketOpen, ws, selectedKey, items)
-			ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(14), s.Padding(16), s.Overflow(s.ScrollX))).Children(func() {
-				for _, column := range columns {
-					boardColumn(items, store, column, openTicket)
-				}
-				ui.Box().Style(s.Of(s.Width(42), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-					ui.Icon(plusIcon).Style(s.FontSize(22), s.TextColor(s.Palette.TextMuted))
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background))).Children(func() {
+			projectSidebar(activeProjectID, projects, filter, onSelectProject, onAddProject)
+			ui.Column().Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Gap(16), s.MinWidth(0))).Children(func() {
+				ui.Dynamic(func() {
+					header(reviewOpen, ws.Get(), projectTitle, remoteLinked, pullNote, refresh)
+					reviewDialog(reviewOpen, ws.Get(), linkRemote, refresh)
+					ticketDialog(ticketOpen, ws.Get(), selectedKey, items)
+				})
+				ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(14), s.Padding(16), s.Overflow(s.ScrollX))).Children(func() {
+					for _, column := range columns {
+						boardColumn(items, store, column, openTicket)
+					}
+					ui.Box().Style(s.Of(s.Width(42), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+						ui.Icon(plusIcon).Style(s.FontSize(22), s.TextColor(s.Palette.TextMuted))
+					})
 				})
 			})
 		})
 	}
 }
 
-func header(reviewOpen *ui.Signal[bool], ws *syncboard.Dir, remoteLinked *ui.Signal[bool], pullNote *ui.Signal[string], reloadBoard func()) {
+func header(reviewOpen *ui.Signal[bool], ws *syncboard.Dir, projectTitle *ui.Signal[string], remoteLinked *ui.Memo[bool], pullNote *ui.Signal[string], reloadBoard func()) {
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(0), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))).Children(func() {
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(68), s.Padding(16), s.Gap(10), s.Align(s.Center))).Children(func() {
 			ui.Icon(boardIcon).Style(s.FontSize(22), s.TextColor(s.Palette.Accent))
-			ui.Text("Board").Style(s.FontSize(18), s.FontWeight(s.Bold))
+			ui.Text(projectTitle).Style(s.FontSize(18), s.FontWeight(s.Bold))
 			ui.Dynamic(func() {
 				n := pullNote.Get()
 				if n == "" {
@@ -176,20 +192,26 @@ func boardColumn(items *ui.Signal[[]board.Item], store board.Store, column board
 			})
 		})
 		ui.ScrollView().Style(s.Grow(1)).Children(func() {
-			ui.Dynamic(func() {
-				ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(10))).Children(func() {
-					for _, item := range items.Get() {
-						if item.Status == column {
-							card(item, openTicket)
+			ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(10))).Children(func() {
+				ui.For(
+					func() []board.Item {
+						var out []board.Item
+						for _, item := range items.Get() {
+							if item.Status == column {
+								out = append(out, item)
+							}
 						}
-					}
-					if column != board.InReview {
-						ui.Button("").Label("New task").Style(s.Of(s.Width(s.Fill), s.Padding(10), s.Radius(7), s.Gap(6), s.TextColor(s.Palette.TextMuted), s.Hover(s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Text)), s.Cursor(s.CursorPointer))).OnClick(func() {}).Children(func() {
-							ui.Icon(plusIcon).Style(s.FontSize(14))
-							ui.Text("New task")
-						})
-					}
-				})
+						return out
+					},
+					func(item board.Item) string { return item.Key },
+					func(item board.Item) { card(item, openTicket) },
+				)
+				if column != board.InReview {
+					ui.Button("").Label("New task").Style(s.Of(s.Width(s.Fill), s.Padding(10), s.Radius(7), s.Gap(6), s.TextColor(s.Palette.TextMuted), s.Hover(s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Text)), s.Cursor(s.CursorPointer))).OnClick(func() {}).Children(func() {
+						ui.Icon(plusIcon).Style(s.FontSize(14))
+						ui.Text("New task")
+					})
+				}
 			})
 		})
 	})

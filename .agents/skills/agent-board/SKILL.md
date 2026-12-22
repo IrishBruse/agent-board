@@ -5,13 +5,13 @@ description: Shell CLI for the Agent Board Kanban (list and move cards). Use whe
 
 # agent-board skills
 
-Discovery stub, not the full guide. Load workflow content from the `agent-board` CLI the repo builds:
+Discovery stub, not the full guide. Load workflow content from the `agent-board` CLI:
 
 ```sh
-go run ./cmd/agent-board skills get core        # loop, forwarding, errors
-go run ./cmd/agent-board skills get reference   # command reference (docs/cli.md)
+agent-board skills get core        # loop, forwarding, errors
+agent-board skills get reference   # command reference (docs/cli.md)
 ```
 
-After `go install ./cmd/agent-board`, drop the `go run ./cmd/agent-board` prefix.
+Use the `agent-board` command on `PATH`. In this repository, `bin/agent-board` is the dev shim (same as the installed binary).
 
 Human-readable reference also lives in `docs/cli.md` at the repository root.

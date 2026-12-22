@@ -10,6 +10,7 @@ import (
 	"github.com/IrishBruse/agent-board/internal/board"
 	"github.com/IrishBruse/agent-board/internal/command"
 	"github.com/IrishBruse/agent-board/internal/desktop"
+	"github.com/IrishBruse/agent-board/internal/project"
 	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
@@ -19,36 +20,18 @@ func Run() error {
 		return nil
 	}
 
-	store, ws := openBoard()
+	store, initialWS, initial, err := openBoard()
+	if err != nil {
+		return err
+	}
 	if len(os.Args) > 1 {
 		return command.Run(os.Args[1:], store, os.Stdout)
 	}
 
 	var refreshBoard func()
-	connectRemote := func() error {
-		if ws == nil {
-			return fmt.Errorf("sync workspace is not available")
-		}
-		synced, err := desktop.NewSyncedStore(ws)
-		if err != nil {
-			return err
-		}
-		store.Set(synced)
-		if refreshBoard != nil {
-			refreshBoard()
-		}
-		return nil
-	}
-	runCommand := func(args []string) {
-		if err := command.Run(args, store, os.Stdout); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-		}
-		if refreshBoard != nil {
-			refreshBoard()
-		}
-	}
+
 	mygo.App.OnSecondInstance(func(args []string, _ string) {
-		runCommand(args)
+		runCommand(args, store, refreshBoard)
 		mygo.App.Show()
 		mygo.App.Focus()
 	})
@@ -57,24 +40,129 @@ func Run() error {
 			Title:   "Agent Board",
 			Width:   1440,
 			Height:  920,
-			Content: ui.View(desktop.BoardView(store, ws, connectRemote, func(refresh func()) { refreshBoard = refresh })),
+			Content: ui.View(func() {
+				ws := ui.NewSignal(initialWS)
+				activeID := ui.NewSignal(initial.ID)
+				title := ui.NewSignal(initial.Name)
+				projects := ui.NewSignalFunc([]project.Meta(nil), desktop.ProjectMetaEqual)
+
+				reloadProjects := func() {
+					c := ui.Current()
+					go func() {
+						list, err := project.List()
+						c.Post(func() {
+							if err == nil {
+								projects.Set(list)
+							}
+						})
+					}()
+				}
+
+				activateProject := func(id string) {
+					if id == "" || id == activeID.Peek() {
+						return
+					}
+					c := ui.Current()
+					go func() {
+						p, err := project.ByID(id)
+						if err != nil {
+							return
+						}
+						nextWS, err := project.OpenSyncWorkspace(p)
+						if err != nil {
+							return
+						}
+						inner, err := loadBoardStore(p, nextWS)
+						if err != nil {
+							return
+						}
+						c.Post(func() {
+							ws.Set(nextWS)
+							store.Set(inner)
+							activeID.Set(p.ID)
+							title.Set(p.Name)
+							if refreshBoard != nil {
+								refreshBoard()
+							}
+							reloadProjects()
+						})
+					}()
+				}
+
+				onAddProject := func() {
+					c := ui.Current()
+					go func() {
+						paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+							Directory: true,
+							Title:     "Choose project directory",
+						})
+						if err != nil || len(paths) == 0 {
+							return
+						}
+						p, err := project.Open(paths[0])
+						if err != nil {
+							return
+						}
+						c.Post(func() { activateProject(p.ID) })
+					}()
+				}
+
+				connectRemote := func() error {
+					w := ws.Get()
+					if w == nil {
+						return fmt.Errorf("sync workspace is not available")
+					}
+					synced, err := desktop.NewSyncedStore(w)
+					if err != nil {
+						return err
+					}
+					store.Set(synced)
+					if w := ws.Get(); w != nil {
+						ws.Set(w)
+					}
+					if refreshBoard != nil {
+						refreshBoard()
+					}
+					return nil
+				}
+
+				ui.Effect(reloadProjects)
+				desktop.BoardView(store, ws, title, activeID, projects, activateProject, onAddProject, connectRemote, func(refresh func()) {
+					refreshBoard = refresh
+				})()
+			}),
 		})
 	})
 	return mygo.App.Run()
 }
 
-func openBoard() (*desktop.StoreSwitch, *syncboard.Dir) {
-	ws, err := syncboard.Open(syncboard.WorkspaceDir)
+func runCommand(args []string, store *desktop.StoreSwitch, refreshBoard func()) {
+	if err := command.Run(args, store, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
+	if refreshBoard != nil {
+		refreshBoard()
+	}
+}
+
+func openBoard() (*desktop.StoreSwitch, *syncboard.Dir, *project.Project, error) {
+	start, err := project.ResolveRoot("")
 	if err != nil {
-		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil
+		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil, nil, nil
 	}
-	store := desktop.NewStoreSwitch(board.NewMemoryStore())
-	if ws.HasRemote() {
-		if synced, err := desktop.NewSyncedStore(ws); err == nil {
-			store.Set(synced)
-		}
+	p, err := project.Open(start)
+	if err != nil {
+		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil, nil, err
 	}
-	return store, ws
+	ws, err := project.OpenSyncWorkspace(p)
+	if err != nil {
+		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil, p, err
+	}
+	inner, err := loadBoardStore(p, ws)
+	if err != nil {
+		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil, p, err
+	}
+	return desktop.NewStoreSwitch(inner), ws, p, nil
 }
 
 func mygoSetAppName() { mygo.App.SetName("AgentBoard") }

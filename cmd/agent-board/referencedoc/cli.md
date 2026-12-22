@@ -6,19 +6,14 @@ The `agent-board` command lists work items and moves them between Kanban columns
 
 ## Run the CLI
 
-From this repository:
+Use the `agent-board` command on `PATH`. In this repository, dev shims live in `bin/`:
 
 ```sh
-go run ./cmd/agent-board list
-go run ./cmd/agent-board move SCRUM-8 "In Review"
+bin/agent-board list
+bin/agent-board move SCRUM-8 "In Review"
 ```
 
-Install into `GOBIN` or `GOPATH/bin`:
-
-```sh
-go install ./cmd/agent-board
-agent-board list
-```
+Live-reload the desktop app with `bin/agent-board-dev` (same as `just dev`).
 
 ## Commands
 
@@ -81,7 +76,7 @@ Agent Board registers a single-instance lock under the name `AgentBoard`. When t
 
 When no instance is running, `agent-board` runs the command in a short-lived process with a fresh in-memory store. The command output is still valid, but nothing is saved after exit and no window opens.
 
-To change the board the user sees, start Agent Board before you run `agent-board move` (for example `go run ./cmd/agent-board` or `just dev`).
+To change the board the user sees, start Agent Board before you run `agent-board move` (for example `agent-board-dev` or `agent-board` with no subcommands).
 
 ## Exit codes
 
