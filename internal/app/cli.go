@@ -4,12 +4,12 @@ import (
 	"io"
 	"os"
 
-	"hello-native/internal/board"
-	"hello-native/internal/command"
+	"github.com/IrishBruse/agent-board/internal/board"
+	"github.com/IrishBruse/agent-board/internal/command"
 )
 
 // RunCLI runs board subcommands without starting the desktop window.
-// If Localboard is already running, MyGo forwards the args to that process
+// If Agent Board is already running, MyGo forwards the args to that process
 // and RunCLI returns nil.
 func RunCLI(args []string) error {
 	return runCLI(args, os.Stdout)

@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	"hello-native/internal/app"
+	"github.com/IrishBruse/agent-board/internal/app"
 )
 
 func main() {

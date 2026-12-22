@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"hello-native/internal/app"
-	"hello-native/internal/command"
+	"github.com/IrishBruse/agent-board/internal/app"
+	"github.com/IrishBruse/agent-board/internal/command"
 )
 
 //go:embed skills
@@ -33,7 +33,7 @@ func main() {
 		fmt.Println(versionLine())
 		return
 	}
-	// Sync reads .localboard in the caller's directory. Do not forward it
+	// Sync reads .agent-board in the caller's directory. Do not forward it
 	// into a running desktop process, which has a different working directory.
 	if len(os.Args) >= 2 && os.Args[1] == "sync" {
 		if err := command.Run(os.Args[1:], nil, os.Stdout); err != nil {

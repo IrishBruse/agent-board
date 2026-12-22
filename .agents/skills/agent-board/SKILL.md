@@ -1,6 +1,6 @@
 ---
 name: board-skills
-description: Shell CLI for the Localboard Kanban (list and move cards). Use when an agent needs board state or column changes without driving the native UI.
+description: Shell CLI for the Agent Board Kanban (list and move cards). Use when an agent needs board state or column changes without driving the native UI.
 ---
 
 # board skills

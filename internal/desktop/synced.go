@@ -1,11 +1,11 @@
 package desktop
 
 import (
-	"hello-native/internal/board"
-	"hello-native/internal/syncboard"
+	"github.com/IrishBruse/agent-board/internal/board"
+	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
-// syncedStore is the working copy in .localboard/working.json.
+// syncedStore is the working copy in .agent-board/working.json.
 type syncedStore struct {
 	ws    *syncboard.Dir
 	items []board.Item
@@ -61,6 +61,7 @@ func (s *syncedStore) reload() error {
 		s.items = append(s.items, board.Item{
 			Key:    card.Key,
 			Title:  card.Title,
+			Body:   card.Body,
 			Labels: append([]string(nil), card.Labels...),
 			Status: board.Status(card.Status),
 		})
@@ -77,6 +78,7 @@ func (s *syncedStore) save() error {
 		snap.Cards = append(snap.Cards, syncboard.Card{
 			Key:    item.Key,
 			Title:  item.Title,
+			Body:   item.Body,
 			Status: string(item.Status),
 			Labels: append([]string(nil), item.Labels...),
 			Local:  s.local[item.Key],

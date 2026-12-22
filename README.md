@@ -1,4 +1,4 @@
-# Localboard
+# Agent Board
 
 A Jira-style Kanban board built with [MyGo](https://github.com/egoist/mygo)'s native Go UI. Drag a work item card to another column to change its status.
 
@@ -7,7 +7,7 @@ A Jira-style Kanban board built with [MyGo](https://github.com/egoist/mygo)'s na
 Requires Go 1.27.3 or newer.
 
 ```sh
-go run ./cmd/localboard
+go run ./cmd/agent-board
 ```
 
 ### Board CLI
@@ -20,16 +20,16 @@ go run ./cmd/board move SCRUM-8 "In Review"
 go run ./cmd/board skills get core
 ```
 
-`go run ./cmd/localboard list` forwards the same way when you pass subcommands to the desktop binary.
+`go run ./cmd/agent-board list` forwards the same way when you pass subcommands to the desktop binary.
 
-When Localboard is already running, the command is forwarded to its process and
+When Agent Board is already running, the command is forwarded to its process and
 the board updates in place. Statuses are `To Do`, `In Progress`, `In Review`,
 and `Done` (hyphens are accepted in place of spaces). The current board uses an
 in-memory store, so CLI changes last only for the lifetime of the running app.
 
 ## Project structure
 
-- `cmd/localboard` is the process entry point.
+- `cmd/agent-board` is the process entry point.
 - `internal/app` wires the application lifecycle, board store, and desktop window.
 - `internal/board` defines board data and operations behind a store interface.
 - `internal/desktop` renders the board and calls the board store for user actions.

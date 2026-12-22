@@ -7,7 +7,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"hello-native/internal/board"
+	"github.com/IrishBruse/agent-board/internal/board"
 )
 
 const cliName = "board"

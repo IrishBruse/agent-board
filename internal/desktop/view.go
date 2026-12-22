@@ -3,8 +3,8 @@ package desktop
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"hello-native/internal/board"
-	"hello-native/internal/syncboard"
+	"github.com/IrishBruse/agent-board/internal/board"
+	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
 var columns = []board.Status{board.ToDo, board.InProgress, board.InReview, board.Done}
@@ -72,23 +72,37 @@ var tagStyle = s.Of(
 	s.Hover(s.Background(s.Palette.SurfaceHover)),
 )
 
-func BoardView(store board.Store, ws *syncboard.Dir, registerRefresh func(func())) func() {
+func BoardView(store *StoreSwitch, ws *syncboard.Dir, connectRemote func() error, registerRefresh func(func())) func() {
 	return func() {
 		items := ui.NewSignalFunc(store.List(), nil)
 		refresh := func() {
-			if synced, ok := store.(*syncedStore); ok {
-				_ = synced.Reload()
-			}
+			store.ReloadSynced()
 			items.Set(store.List())
 		}
 		registerRefresh(refresh)
 		reviewOpen := ui.NewSignal(false)
+		pullNote := ui.NewSignal("")
+		remoteLinked := ui.NewSignal(ws != nil && ws.HasRemote())
+		linkRemote := func() error {
+			if err := connectRemote(); err != nil {
+				return err
+			}
+			remoteLinked.Set(true)
+			return nil
+		}
+		ticketOpen := ui.NewSignal(false)
+		selectedKey := ui.NewSignal("")
+		openTicket := func(item board.Item) {
+			selectedKey.Set(item.Key)
+			ticketOpen.Set(true)
+		}
 		ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(16), s.Background(s.Palette.Background))).Children(func() {
-			header(reviewOpen)
-			reviewDialog(reviewOpen, ws, refresh)
+			header(reviewOpen, ws, remoteLinked, pullNote, refresh)
+			reviewDialog(reviewOpen, ws, linkRemote, refresh)
+			ticketDialog(ticketOpen, ws, selectedKey, items)
 			ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(14), s.Padding(16), s.Overflow(s.ScrollX))).Children(func() {
 				for _, column := range columns {
-					boardColumn(items, store, column)
+					boardColumn(items, store, column, openTicket)
 				}
 				ui.Box().Style(s.Of(s.Width(42), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
 					ui.Icon(plusIcon).Style(s.FontSize(22), s.TextColor(s.Palette.TextMuted))
@@ -98,28 +112,41 @@ func BoardView(store board.Store, ws *syncboard.Dir, registerRefresh func(func()
 	}
 }
 
-func header(reviewOpen *ui.Signal[bool]) {
-	ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(68), s.Padding(16), s.Gap(10), s.Align(s.Center), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))).Children(func() {
-		ui.Icon(boardIcon).Style(s.FontSize(22), s.TextColor(s.Palette.Accent))
-		ui.Text("Board").Style(s.FontSize(18), s.FontWeight(s.Bold))
-		ui.Text("49").Style(s.Of(s.Padding(3, 8), s.Radius(999), s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Accent), s.FontSize(13), s.FontWeight(s.Bold)))
-		ui.Spacer()
-		ui.Button("Push…").Style(toolbarButton).OnClick(func() { reviewOpen.Set(true) })
-		ui.Button("").Label("Kanban").Style(toolbarButton).OnClick(func() {}).Children(func() {
-			ui.Icon(kanbanIcon).Style(toolbarIcon)
-			ui.Text("Kanban").Style(s.FontSize(15))
+func header(reviewOpen *ui.Signal[bool], ws *syncboard.Dir, remoteLinked *ui.Signal[bool], pullNote *ui.Signal[string], reloadBoard func()) {
+	ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(0), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))).Children(func() {
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(68), s.Padding(16), s.Gap(10), s.Align(s.Center))).Children(func() {
+			ui.Icon(boardIcon).Style(s.FontSize(22), s.TextColor(s.Palette.Accent))
+			ui.Text("Board").Style(s.FontSize(18), s.FontWeight(s.Bold))
+			ui.Dynamic(func() {
+				n := pullNote.Get()
+				if n == "" {
+					return
+				}
+				ui.Text(n).Style(s.Of(s.Padding(3, 8), s.Radius(999), s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.TextMuted), s.FontSize(13), s.MaxWidth(360), s.NoWrap(true)))
+			})
+			ui.Spacer()
+			ui.Button("Pull").Style(toolbarButton).Disabled(func() bool {
+				return !remoteLinked.Get()
+			}).OnClick(func() {
+				runConnectorPull(ws, reloadBoard, pullNote.Set)
+			})
+			ui.Button("Push…").Style(toolbarButton).OnClick(func() { reviewOpen.Set(true) })
+			ui.Button("").Label("Kanban").Style(toolbarButton).OnClick(func() {}).Children(func() {
+				ui.Icon(kanbanIcon).Style(toolbarIcon)
+				ui.Text("Kanban").Style(s.FontSize(15))
+			})
+			ui.ButtonBase().Label("Search").Style(iconButton, s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).OnClick(func() {}).Children(func() {
+				ui.Icon(searchIcon).Style(toolbarIcon)
+			})
+			ui.ButtonBase().Label("Filter").Style(iconButton, s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).OnClick(func() {}).Children(func() {
+				ui.Icon(filterIcon).Style(toolbarIcon)
+			})
+			ui.PrimaryButton("Add work item").OnClick(func() {})
 		})
-		ui.ButtonBase().Label("Search").Style(iconButton, s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).OnClick(func() {}).Children(func() {
-			ui.Icon(searchIcon).Style(toolbarIcon)
-		})
-		ui.ButtonBase().Label("Filter").Style(iconButton, s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).OnClick(func() {}).Children(func() {
-			ui.Icon(filterIcon).Style(toolbarIcon)
-		})
-		ui.PrimaryButton("Add work item").OnClick(func() {})
 	})
 }
 
-func boardColumn(items *ui.Signal[[]board.Item], store board.Store, column board.Status) {
+func boardColumn(items *ui.Signal[[]board.Item], store board.Store, column board.Status, openTicket func(board.Item)) {
 	over := ui.NewSignal(false)
 	col := ui.Column().Style(
 		s.Grow(1), s.MinWidth(270), s.MaxWidth(430), s.Height(s.Fill), s.Gap(12), s.Padding(12), s.Radius(12),
@@ -153,7 +180,7 @@ func boardColumn(items *ui.Signal[[]board.Item], store board.Store, column board
 				ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(10))).Children(func() {
 					for _, item := range items.Get() {
 						if item.Status == column {
-							card(item)
+							card(item, openTicket)
 						}
 					}
 					if column != board.InReview {
@@ -174,8 +201,9 @@ func boardColumn(items *ui.Signal[[]board.Item], store board.Store, column board
 	})
 }
 
-func card(item board.Item) {
-	ui.Column().Style(taskCard).Drag(item).Children(func() {
+func card(item board.Item, openTicket func(board.Item)) {
+	row := item
+	ui.Column().Style(taskCard).Drag(item).OnClick(func() { openTicket(row) }).Children(func() {
 		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
 			ui.Text("#").Style(s.FontSize(13), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
 			ui.Text(item.Key).Style(s.FontSize(13))

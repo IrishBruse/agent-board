@@ -15,6 +15,7 @@ const (
 type Item struct {
 	Key    string
 	Title  string
+	Body   string
 	Labels []string
 	Status Status
 }

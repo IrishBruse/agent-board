@@ -1,11 +1,11 @@
 ---
 name: board
-description: List and move work items on the Localboard Kanban from the shell. Use when an agent needs board state or to change a card column without driving the native UI.
+description: List and move work items on the Agent Board Kanban from the shell. Use when an agent needs board state or to change a card column without driving the native UI.
 ---
 
 # board
 
-CLI for the Localboard Kanban. Status columns match the desktop app.
+CLI for the Agent Board Kanban. Status columns match the desktop app.
 
 ## When to use
 
@@ -36,22 +36,22 @@ board skills get reference
 3. `board move <key> <status>` — status is `To Do`, `In Progress`, `In Review`, or `Done` (hyphens instead of spaces are fine).
 4. `board list` again when you want to verify.
 
-When Localboard is already open, the desktop window refreshes after a forwarded command.
+When Agent Board is already open, the desktop window refreshes after a forwarded command.
 
 ## Running app vs headless
 
 | Situation | What happens |
 | --- | --- |
-| Localboard window running | `board` forwards to it; the live board updates. |
+| Agent Board window running | `board` forwards to it; the live board updates. |
 | Nothing running | `board` uses a one-off in-memory copy; output is correct but nothing persists and the UI does not open. |
 
-For changes the user should see, start Localboard first (`go run ./cmd/localboard` or `just dev`), then use `board`.
+For changes the user should see, start Agent Board first (`go run ./cmd/agent-board` or `just dev`), then use `board`.
 
 ## Remote sync
 
-`board sync status` prints the plan in `.localboard/`. It does not send changes.
+`board sync status` prints the plan in `.agent-board/`. It does not send changes.
 
-Fetch, pull, and push run only from **Push…** in the Localboard window. The user checks **I reviewed this plan** before **Push** enables. Do not try `board sync push`. Jira uses `acli`, not an API token.
+Fetch, pull, and push run only from **Push…** in the Agent Board window. Jira and GitHub setup is there too (**Connect**), not `board sync init`. The user checks **I reviewed this plan** before **Push** enables. Do not try `board sync push`. Jira uses `acli`; GitHub uses `gh` — not stored API tokens.
 
 How-to: `docs/sync.md`. Command list: `board skills get reference`.
 
@@ -60,7 +60,7 @@ How-to: `docs/sync.md`. Command list: `board skills get reference`.
 - `unknown command` — `list`, `move`, and `sync` exist today.
 - `unknown status` — use one of the four column names.
 - `work item not found` — check KEY with `board list`.
-- `runs only in the Localboard window` — fetch, pull, and push are not CLI commands.
+- `runs only in the Agent Board window` — fetch, pull, and push are not CLI commands.
 
 ## MyGo UI automation
 

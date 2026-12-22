@@ -1,4 +1,4 @@
 {
-  "name": "Localboard",
-  "main": "./cmd/localboard"
+  "name": "Agent Board",
+  "main": "./cmd/agent-board"
 }

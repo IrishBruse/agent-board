@@ -7,10 +7,10 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-	"hello-native/internal/board"
-	"hello-native/internal/command"
-	"hello-native/internal/desktop"
-	"hello-native/internal/syncboard"
+	"github.com/IrishBruse/agent-board/internal/board"
+	"github.com/IrishBruse/agent-board/internal/command"
+	"github.com/IrishBruse/agent-board/internal/desktop"
+	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
 func Run() error {
@@ -25,6 +25,20 @@ func Run() error {
 	}
 
 	var refreshBoard func()
+	connectRemote := func() error {
+		if ws == nil {
+			return fmt.Errorf("sync workspace is not available")
+		}
+		synced, err := desktop.NewSyncedStore(ws)
+		if err != nil {
+			return err
+		}
+		store.Set(synced)
+		if refreshBoard != nil {
+			refreshBoard()
+		}
+		return nil
+	}
 	runCommand := func(args []string) {
 		if err := command.Run(args, store, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -40,27 +54,29 @@ func Run() error {
 	})
 	mygo.App.WhenReady(func() {
 		mygo.NewWindow(mygo.WindowOptions{
-			Title:   "Localboard",
+			Title:   "Agent Board",
 			Width:   1440,
 			Height:  920,
-			Content: ui.View(desktop.BoardView(store, ws, func(refresh func()) { refreshBoard = refresh })),
+			Content: ui.View(desktop.BoardView(store, ws, connectRemote, func(refresh func()) { refreshBoard = refresh })),
 		})
 	})
 	return mygo.App.Run()
 }
 
-func openBoard() (board.Store, *syncboard.Dir) {
-	ws, err := syncboard.Open(".localboard")
-	if err != nil || !ws.HasRemote() {
-		return board.NewMemoryStore(), nil
-	}
-	store, err := desktop.NewSyncedStore(ws)
+func openBoard() (*desktop.StoreSwitch, *syncboard.Dir) {
+	ws, err := syncboard.Open(syncboard.WorkspaceDir)
 	if err != nil {
-		return board.NewMemoryStore(), nil
+		return desktop.NewStoreSwitch(board.NewMemoryStore()), nil
+	}
+	store := desktop.NewStoreSwitch(board.NewMemoryStore())
+	if ws.HasRemote() {
+		if synced, err := desktop.NewSyncedStore(ws); err == nil {
+			store.Set(synced)
+		}
 	}
 	return store, ws
 }
 
-func mygoSetAppName() { mygo.App.SetName("Localboard") }
+func mygoSetAppName() { mygo.App.SetName("AgentBoard") }
 
 func requestSingleInstanceLock() bool { return mygo.App.RequestSingleInstanceLock() }

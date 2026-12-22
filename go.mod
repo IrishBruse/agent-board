@@ -1,4 +1,4 @@
-module hello-native
+module github.com/IrishBruse/agent-board
 
 go 1.27.3
 

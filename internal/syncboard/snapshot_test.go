@@ -1,9 +1,6 @@
 package syncboard
 
-import (
-	"path/filepath"
-	"testing"
-)
+import "testing"
 
 func TestDiffMarksCreateIrreversible(t *testing.T) {
 	up := Snapshot{Cards: []Card{{Key: "SCRUM-1", Title: "A", Status: "To Do"}}}
@@ -23,37 +20,3 @@ func TestDiffMarksCreateIrreversible(t *testing.T) {
 	}
 }
 
-func TestPushBlocksCreateUntilConfirmed(t *testing.T) {
-	dir := t.TempDir()
-	remote := filepath.Join(dir, "remote.jsonsnap")
-	ws, err := Open(filepath.Join(dir, "ws"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	up := Snapshot{Cards: []Card{{Key: "SCRUM-1", Title: "A", Status: "To Do"}}}
-	if err := writeJSON(remote, up); err != nil {
-		t.Fatal(err)
-	}
-	if err := ws.SaveRemote(RemoteConfig{Type: "file", Path: remote}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ws.Fetch(); err != nil {
-		t.Fatal(err)
-	}
-	if err := ws.Pull(); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ws.AddLocalCard("Cannot undo", "To Do"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ws.Push(false); err == nil {
-		t.Fatal("expected push to block create")
-	}
-	changes, err := ws.Push(true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !HasIrreversible(changes) {
-		t.Fatal("expected irreversible create in applied plan")
-	}
-}

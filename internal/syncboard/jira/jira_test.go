@@ -1,14 +1,18 @@
-package syncboard
+package jira
 
-import "testing"
+import (
+	"testing"
 
-func TestParseAcliSearch(t *testing.T) {
+	"github.com/IrishBruse/agent-board/internal/syncboard"
+)
+
+func TestParseSearch(t *testing.T) {
 	out := []byte("✓ done\n" + `{
 	  "issues": [
 	    {"key": "SCRUM-1", "fields": {"summary": "Add MCP", "status": {"name": "In Progress"}, "labels": ["Integration"]}}
 	  ]
 	}`)
-	snap, err := parseAcliSearch(out)
+	snap, err := parseSearch(out)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,15 +28,15 @@ func TestParseCreatedKey(t *testing.T) {
 	}
 }
 
-func TestFetchJiraUsesAcli(t *testing.T) {
-	prev := runACLI
-	t.Cleanup(func() { runACLI = prev })
+func TestFetchUsesAcli(t *testing.T) {
+	prev := RunACLI
+	t.Cleanup(func() { RunACLI = prev })
 	var got []string
-	runACLI = func(args []string) ([]byte, error) {
+	RunACLI = func(args []string) ([]byte, error) {
 		got = args
 		return []byte(`{"issues":[{"key":"SCRUM-2","fields":{"summary":"B","status":{"name":"Done"}}}]}`), nil
 	}
-	snap, err := fetchJira(RemoteConfig{Type: "jira", Project: "SCRUM"})
+	snap, err := fetch(syncboard.RemoteConfig{Type: "jira", Project: "SCRUM"})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -2,7 +2,7 @@
 
 <!-- Embedded at cmd/board/referencedoc/cli.md — run `just sync-cli-doc` after edits. -->
 
-The `board` command lists work items and moves them between Kanban columns. It uses the same status names as the Localboard desktop app.
+The `board` command lists work items and moves them between Kanban columns. It uses the same status names as the Agent Board desktop app.
 
 ## Run the CLI
 
@@ -20,7 +20,7 @@ go install ./cmd/board
 board list
 ```
 
-`go run ./cmd/localboard list` and `go run ./cmd/localboard move …` still work. They call the same board logic. Prefer `board` in scripts and for agents.
+`go run ./cmd/agent-board list` and `go run ./cmd/agent-board move …` still work. They call the same board logic. Prefer `board` in scripts and for agents.
 
 ## Commands
 
@@ -64,15 +64,14 @@ Prints one guide. Names come from `board skills list`. Use `reference` for this 
 
 ### `board sync`
 
-Operates on `.localboard/` in the current directory. It does not forward to a running desktop process. Command details are in [How to review a remote push](sync.md).
+Operates on `.agent-board/` in the current directory. It does not forward to a running desktop process. Command details are in [How to review a remote push](sync.md).
 
 | Command | Effect |
 | --- | --- |
-| `sync init file <path>` | Writes `remote.json` for a JSON file snapshot |
-| `sync init jira <project>` | Writes `remote.json` with the Jira project key. Auth is `acli jira auth login` |
+| `sync init file <path>` | Writes `remote.json` for a JSON file snapshot (local testing). Jira and GitHub: **Push…** in Agent Board |
 | `sync status` | Prints the push plan. Create rows are marked `IRREVERSIBLE`. Does not send it |
 
-`sync fetch`, `sync pull`, and `sync push` exit with an error. Fetch, pull, and push run from **Push…** in the Localboard window.
+`sync fetch`, `sync pull`, and `sync push` exit with an error. Fetch, pull, and push run from **Push…** in the Agent Board window.
 
 ### `board version`
 
@@ -80,11 +79,11 @@ Prints the module version and VCS revision when the binary was built with versio
 
 ## Forwarding to a running app
 
-Localboard registers a single-instance lock under the name `Localboard`. When the desktop app is already running, a later `board` (or `localboard`) process forwards its arguments to the first process and exits. The first process runs the command against its in-memory store and refreshes the board view.
+Agent Board registers a single-instance lock under the name `AgentBoard`. When the desktop app is already running, a later `board` (or `agent-board`) process forwards its arguments to the first process and exits. The first process runs the command against its in-memory store and refreshes the board view.
 
 When no instance is running, `board` runs the command in a short-lived process with a fresh in-memory store. The command output is still valid, but nothing is saved after exit and no window opens.
 
-To change the board the user sees, start Localboard before you run `board move`.
+To change the board the user sees, start Agent Board before you run `board move`.
 
 ## Exit codes
 

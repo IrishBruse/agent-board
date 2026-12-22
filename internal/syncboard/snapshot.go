@@ -15,6 +15,7 @@ import (
 type Card struct {
 	Key    string   `json:"key"`
 	Title  string   `json:"title"`
+	Body   string   `json:"body,omitempty"`
 	Status string   `json:"status"`
 	Labels []string `json:"labels,omitempty"`
 	// Local is true when the card exists only in the working copy.
@@ -88,9 +89,10 @@ func HasIrreversible(changes []Change) bool {
 
 // RemoteConfig selects the upstream connection.
 type RemoteConfig struct {
-	Type    string `json:"type"` // file or jira
+	Type    string `json:"type"` // file, jira, or github
 	Path    string `json:"path,omitempty"`
 	Project string `json:"project,omitempty"`
+	Repo    string `json:"repo,omitempty"`
 }
 
 // Dir is the sync workspace on disk.
@@ -101,7 +103,7 @@ type Dir struct {
 // Open returns the workspace at root, creating it when missing.
 func Open(root string) (*Dir, error) {
 	if root == "" {
-		root = ".localboard"
+		root = WorkspaceDir
 	}
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		return nil, err
@@ -165,6 +167,15 @@ func (d *Dir) Fetch() (Snapshot, error) {
 	return snap, nil
 }
 
+// FetchAndPull fetches upstream from the remote, then copies it into the
+// working copy when there are no unpushed local edits.
+func (d *Dir) FetchAndPull() error {
+	if _, err := d.Fetch(); err != nil {
+		return err
+	}
+	return d.Pull()
+}
+
 // Pull copies upstream into working when the working copy matches upstream
 // or is empty. It refuses when Diff is non-empty so local edits are not dropped.
 func (d *Dir) Pull() error {
@@ -215,7 +226,7 @@ func (d *Dir) Push(confirmIrreversible bool) ([]Change, error) {
 		return nil, nil
 	}
 	if HasIrreversible(changes) && !confirmIrreversible {
-		return changes, fmt.Errorf("push blocked: %d irreversible change(s); review them in the Localboard window", countIrreversible(changes))
+		return changes, fmt.Errorf("push blocked: %d irreversible change(s); review them in the Agent Board window", countIrreversible(changes))
 	}
 	cfg, err := d.LoadRemote()
 	if err != nil {

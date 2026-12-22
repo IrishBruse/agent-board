@@ -1,4 +1,4 @@
-# Localboard
+# Agent Board
 
 ## Tools
 

@@ -5,19 +5,19 @@ import (
 	"io"
 	"text/tabwriter"
 
-	"hello-native/internal/syncboard"
+	"github.com/IrishBruse/agent-board/internal/syncboard"
 )
 
 func runSync(args []string, out io.Writer) error {
 	if len(args) == 0 {
-		return errorsUsage("sync <init|status>")
+		return errorsUsage("sync <init file|status>")
 	}
-	root := ".localboard"
+	root := syncboard.WorkspaceDir
 	switch args[0] {
 	case "init":
-		return syncInit(args[1:], root, out)
+		return syncInitFile(args[1:], root, out)
 	case "fetch", "pull", "push", "add", "move":
-		return fmt.Errorf("%s runs only in the Localboard window (Push…)", args[0])
+		return fmt.Errorf("%s runs only in the Agent Board window (Push…)", args[0])
 	case "status":
 		ws, err := syncboard.Open(root)
 		if err != nil {
@@ -33,29 +33,15 @@ func runSync(args []string, out io.Writer) error {
 	}
 }
 
-func syncInit(args []string, root string, out io.Writer) error {
-	if len(args) < 1 {
-		return errorsUsage("sync init file <path> | sync init jira <project>")
+func syncInitFile(args []string, root string, out io.Writer) error {
+	if len(args) != 2 || args[0] != "file" {
+		return errorsUsage("sync init file <path> (Jira/GitHub: use Push… in Agent Board)")
 	}
 	ws, err := syncboard.Open(root)
 	if err != nil {
 		return err
 	}
-	var cfg syncboard.RemoteConfig
-	switch args[0] {
-	case "file":
-		if len(args) != 2 {
-			return errorsUsage("sync init file <path>")
-		}
-		cfg = syncboard.RemoteConfig{Type: "file", Path: args[1]}
-	case "jira":
-		if len(args) != 2 {
-			return errorsUsage("sync init jira <project>")
-		}
-		cfg = syncboard.RemoteConfig{Type: "jira", Project: args[1]}
-	default:
-		return fmt.Errorf("unknown remote %q (use file or jira)", args[0])
-	}
+	cfg := syncboard.RemoteConfig{Type: "file", Path: args[1]}
 	if err := ws.SaveRemote(cfg); err != nil {
 		return err
 	}
