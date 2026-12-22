@@ -94,7 +94,7 @@ func boardHeaderSearch(
 			}
 			return s.Attr{}
 		}),
-	)).Children(func() {
+	)).Label("Header search").Children(func() {
 		ui.Icon(searchIcon).Style(s.FontSize(15), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 		field := ui.TextInput(query).Placeholder("Search work items and projects").OnSubmit(openFirstResult).Style(headerSearchField)
 		searchInput = field.Label("Search board")

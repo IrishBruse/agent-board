@@ -55,7 +55,7 @@ For changes the user should see in an open window, start Agent Board first (`jus
 `agent-board sync status` prints the plan from the current project's XDG sync directory.
 It does not send changes.
 
-Fetch, pull, and push run only from **Push...** in the Agent Board window.
+Fetch, pull, and push run only from **Push** in the Agent Board window.
 Jira and GitHub setup is there too (**Connect**), not `agent-board sync init`.
 The user checks **I reviewed this plan** before **Push** enables.
 Do not try `agent-board sync push`.

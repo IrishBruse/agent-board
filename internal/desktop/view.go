@@ -229,8 +229,8 @@ func header(
 	filterOpen := ui.NewSignal(false)
 	filterActive := ui.NewMemo(func() bool { return len(labelFilter.Get()) > 0 })
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(0), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))).Children(func() {
-		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(68), s.Padding(16), s.Gap(10), s.Align(s.Center))).Children(func() {
-			ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Center), s.Shrink(0), s.MinWidth(0))).Children(func() {
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(68), s.Padding(16), s.Gap(16), s.Align(s.Center))).Children(func() {
+			ui.Row().Style(s.Of(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(10), s.Align(s.Center), s.Justify(s.Start))).Children(func() {
 				ui.Icon(boardIcon).Style(s.FontSize(22), s.TextColor(s.Palette.Accent))
 				ui.Text(projectTitle).Style(s.FontSize(18), s.FontWeight(s.Bold), s.NoWrap(true))
 				ui.ButtonBase().Label("Project settings").Style(toolbarIconControl).OnClick(func() {
@@ -246,16 +246,16 @@ func header(
 					ui.Text(n).Style(s.Of(s.Padding(3, 8), s.Radius(999), s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.TextMuted), s.FontSize(13), s.MaxWidth(360), s.NoWrap(true)))
 				})
 			})
-			ui.Box().Style(s.Of(s.Grow(1), s.MinWidth(120), s.MaxWidth(520), s.Padding(0, 12), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+			ui.Box().Style(s.Of(s.Width(440), s.MaxWidth(s.Fill), s.MinWidth(180), s.Shrink(1), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
 				boardHeaderSearch(boardQuery, items, labelFilter, projects, activeProjectID, onSelectProject, openTicket)
 			})
-			ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Shrink(0))).Children(func() {
+			ui.Row().Style(s.Of(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(6), s.Align(s.Center), s.Justify(s.End))).Children(func() {
 				ui.Button("Pull").Style(toolbarControl).Disabled(func() bool {
 					return !remoteLinked.Get()
 				}).OnClick(func() {
 					runConnectorPull(ws, reloadBoard, pullNote.Set)
 				})
-				ui.Button("Push…").Style(toolbarControl).OnClick(func() { reviewOpen.Set(true) })
+				ui.Button("Push").Style(toolbarControl).OnClick(func() { reviewOpen.Set(true) })
 				filterBtn := ui.ButtonBase().Label("Filter").Style(toolbarIconControl, s.Dynamic(func() s.Attr {
 					if filterActive.Get() {
 						return s.Of(s.BorderColor(s.Palette.Accent), s.Background(s.Palette.SurfaceHover))

@@ -11,7 +11,7 @@ Click a card to open the work item.
 
 ![Work item dialog for AGENT-4 Make a local board you can actually use](docs/screenshots/ticket.png)
 
-**Push…** opens a dialog to connect GitHub or Jira and review the plan before anything is sent.
+**Push** opens a dialog to connect GitHub or Jira and review the plan before anything is sent.
 
 ![Review push dialog with GitHub selected and a repository field](docs/screenshots/push.png)
 

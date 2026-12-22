@@ -21,7 +21,7 @@ just install
 just run
 ```
 
-2. Click **Push…**, choose **File**, **GitHub**, or **Jira**, and click **Connect** (see the connector pages for auth and fields).
+2. Click **Push**, choose **File**, **GitHub**, or **Jira**, and click **Connect** (see the connector pages for auth and fields).
 
 3. Click **Fetch**.
    The dialog lists the plan.
@@ -31,11 +31,11 @@ just run
    The columns then show the working copy in that directory's `working.json`.
 
 Drag a card to change its status in that file.
-The next **Push…** lists the transition.
+The next **Push** lists the transition.
 
 ## Send the plan
 
-1. Click **Push…**.
+1. Click **Push**.
 2. Read each row.
    A row marked `IRREVERSIBLE` is a create.
 3. Check **I reviewed this plan**.
@@ -49,4 +49,4 @@ Exact `acli` and `gh` commands for each connector are in [Jira](connectors/jira.
 ## File remote
 
 The file connector is documented in [connectors/file.md](connectors/file.md).
-You can connect it in **Push…** or with `agent-board sync init file <path>`.
+You can connect it in **Push** or with `agent-board sync init file <path>`.

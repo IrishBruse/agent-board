@@ -99,3 +99,50 @@ func TestBoardSearchOpensWorkItem(t *testing.T) {
 		t.Fatalf("static effects: %v", got)
 	}
 }
+
+func TestHeaderSearchCenteredBetweenEnds(t *testing.T) {
+	store := NewStoreSwitch(board.NewMemoryStore())
+	tt := testBoardView(t, store)
+	tt.Frame()
+
+	settings, ok := tt.Find("Project settings")
+	if !ok {
+		t.Fatal("missing project settings")
+	}
+	search, ok := tt.Find("Header search")
+	if !ok {
+		t.Fatal("missing header search")
+	}
+	pull, ok := tt.Find("Pull")
+	if !ok {
+		t.Fatal("missing Pull")
+	}
+	add, ok := tt.Find("Add work item")
+	if !ok {
+		t.Fatal("missing Add work item")
+	}
+
+	headerLeft := float32(sidebarDefaultWidth)
+	headerRight := float32(1440)
+	headerCenter := (headerLeft + headerRight) / 2
+	searchCenter := search.X + search.W/2
+	if diff := searchCenter - headerCenter; diff > 12 || diff < -12 {
+		t.Fatalf("search center %.1f, header center %.1f", searchCenter, headerCenter)
+	}
+	if search.X-(settings.X+settings.W) < 24 || pull.X-(search.X+search.W) < 24 {
+		t.Fatalf("search should keep a gap from both sides: search %+v settings %+v pull %+v", search, settings, pull)
+	}
+	if add.X+add.W < 1400 {
+		t.Fatalf("Add work item should sit at the right end, right edge %.1f", add.X+add.W)
+	}
+	if settings.X > headerLeft+220 {
+		t.Fatalf("project settings should stay on the left end, x %.1f", settings.X)
+	}
+
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Fatalf("untracked reads: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Fatalf("static effects: %v", got)
+	}
+}

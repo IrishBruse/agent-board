@@ -111,11 +111,11 @@ Connectors: [Jira](connectors/jira.md), [GitHub](connectors/github.md).
 
 | Command | Effect |
 | --- | --- |
-| `sync init file <path>` | Writes `remote.json` for a JSON file snapshot (local testing). Jira and GitHub: **Push…** in Agent Board |
+| `sync init file <path>` | Writes `remote.json` for a JSON file snapshot (local testing). Jira and GitHub: **Push** in Agent Board |
 | `sync status` | Prints the push plan. Create rows are marked `IRREVERSIBLE`. Does not send it |
 
 `sync fetch`, `sync pull`, and `sync push` exit with an error.
-Fetch, pull, and push run from **Push…** in the Agent Board window.
+Fetch, pull, and push run from **Push** in the Agent Board window.
 
 ### `agent-board version`
 

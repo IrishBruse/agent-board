@@ -173,7 +173,7 @@ def main() -> None:
             screenshot(OUT_DIR / "ticket.png")
             click_label("Close")
 
-            click_label("Push…")
+            click_label("Push")
             click_label("GitHub")
             wait_text("Repository")
             screenshot(OUT_DIR / "push.png")

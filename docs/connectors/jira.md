@@ -16,7 +16,7 @@ Every remote call is `acli jira …`.
 
 ## Connect
 
-1. Open **Push…** in Agent Board.
+1. Open **Push** in Agent Board.
 2. Choose **Jira** and click **Connect**.
 3. Enter the **Project key** (for example `SCRUM`).
 
@@ -36,11 +36,11 @@ Jira status names map to board columns as follows:
 | Anything else | Same name as in Jira |
 
 After **Pull into board**, drag cards in the UI or use `agent-board move` against that directory's `working.json`.
-The next **Push…** plan lists transitions, title edits, and new cards.
+The next **Push** plan lists transitions, title edits, and new cards.
 
 ## Push behavior
 
-Push runs only from the **Push…** dialog after you check **I reviewed this plan**.
+Push runs only from the **Push** dialog after you check **I reviewed this plan**.
 `agent-board sync push` does not send anything.
 
 | Plan action | What runs |

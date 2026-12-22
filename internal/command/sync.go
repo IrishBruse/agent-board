@@ -18,7 +18,7 @@ func runSync(args []string, out io.Writer) error {
 	case "init":
 		return syncInitFile(args[1:], out)
 	case "fetch", "pull", "push", "add", "move":
-		return fmt.Errorf("%s runs only in the Agent Board window (Push…)", args[0])
+		return fmt.Errorf("%s runs only in the Agent Board window (Push)", args[0])
 	case "status":
 		ws, err := openSyncDir()
 		if err != nil {
@@ -48,7 +48,7 @@ func openSyncDir() (*syncboard.Dir, error) {
 
 func syncInitFile(args []string, out io.Writer) error {
 	if len(args) != 2 || args[0] != "file" {
-		return errorsUsage("sync init file <path> (Jira/GitHub: use Push… in Agent Board)")
+		return errorsUsage("sync init file <path> (Jira/GitHub: use Push in Agent Board)")
 	}
 	ws, err := openSyncDir()
 	if err != nil {

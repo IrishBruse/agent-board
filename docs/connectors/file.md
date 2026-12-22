@@ -5,7 +5,7 @@ Use it for local workflows, fixtures, or trying fetch and pull before you connec
 
 ## Connect
 
-1. Open **Push…** in Agent Board.
+1. Open **Push** in Agent Board.
 2. Choose **File** and click **Connect**.
 3. Enter the path to a snapshot file, or click **Browse…** to pick a `.json` file.
 
@@ -46,7 +46,7 @@ It does not change the board.
 
 **Pull into board** copies upstream into that directory's `working.json` when the plan is empty or matches upstream.
 
-Drag cards in the window or edit `working.json`, then open **Push…** again.
+Drag cards in the window or edit `working.json`, then open **Push** again.
 **Push** writes the working copy back to the snapshot file (atomic replace via a `.tmp` file).
 
 Rows marked `IRREVERSIBLE` are new cards that were not in the last fetch.

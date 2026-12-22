@@ -13,7 +13,7 @@ func runConnectorPull(ws *syncboard.Dir, reloadBoard func(), setNote func(string
 		return
 	}
 	if !ws.HasRemote() {
-		setNote("Connect a remote in Push… first.")
+		setNote("Connect a remote in Push first.")
 		return
 	}
 	c := ui.Current()

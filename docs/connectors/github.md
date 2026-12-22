@@ -16,7 +16,7 @@ Every remote call is `gh …`.
 
 ## Connect
 
-1. Open **Push…** in Agent Board.
+1. Open **Push** in Agent Board.
 2. Choose **GitHub** and click **Connect**.
 3. Enter the repository as `owner/repo` (for example `acme/my-app`).
 
@@ -41,11 +41,11 @@ Create these labels on the repository if you rely on columns other than the defa
 - `Done`
 
 After **Pull into board**, drag cards or edit that directory's `working.json`.
-The next **Push…** plan lists creates, label or close transitions, and title edits.
+The next **Push** plan lists creates, label or close transitions, and title edits.
 
 ## Push behavior
 
-Push runs only from **Push…** after you check **I reviewed this plan**.
+Push runs only from **Push** after you check **I reviewed this plan**.
 `agent-board sync push` does not send anything.
 
 | Plan action | What runs |
