@@ -188,7 +188,7 @@ func (d *Dir) Pull() error {
 		return err
 	}
 	if len(work.Cards) > 0 && len(Diff(up, work)) > 0 {
-		return fmt.Errorf("working copy has unpushed changes; run board sync status, or board sync pull --force to drop them")
+		return fmt.Errorf("working copy has unpushed changes; run agent-board sync status, or agent-board sync pull --force to drop them")
 	}
 	return d.SaveWorking(cloneSnapshot(up))
 }

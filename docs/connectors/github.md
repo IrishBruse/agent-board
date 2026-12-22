@@ -41,7 +41,7 @@ After **Pull into board**, drag cards or edit `.agent-board/working.json`. The n
 
 ## Push behavior
 
-Push runs only from **Push…** after you check **I reviewed this plan**. `board sync push` does not send anything.
+Push runs only from **Push…** after you check **I reviewed this plan**. `agent-board sync push` does not send anything.
 
 | Plan action | What runs |
 | --- | --- |
@@ -56,4 +56,4 @@ When you move an open issue between columns, Agent Board removes the other colum
 
 ## Inspect from the CLI
 
-`board sync status` prints the push plan without sending it. Opening a card loads `gh issue view <n> --repo … --json title,body,url,state,labels`.
+`agent-board sync status` prints the push plan without sending it. Opening a card loads `gh issue view <n> --repo … --json title,body,url,state,labels`.

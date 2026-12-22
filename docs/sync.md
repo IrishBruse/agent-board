@@ -1,6 +1,6 @@
 # How to review a remote push
 
-A create on the remote adds a work item or issue you cannot undo from Agent Board. A status change can move again. Push runs only in the Agent Board window, after you check **I reviewed this plan**. `board sync push` does not send anything.
+A create on the remote adds a work item or issue you cannot undo from Agent Board. A status change can move again. Push runs only in the Agent Board window, after you check **I reviewed this plan**. `agent-board sync push` does not send anything.
 
 Connector setup and column rules:
 
@@ -33,14 +33,14 @@ Drag a card to change its status in that file. The next **Push…** lists the tr
 
 Exact `acli` and `gh` commands for each connector are in [Jira](connectors/jira.md#push-behavior) and [GitHub](connectors/github.md#push-behavior).
 
-`board sync status` prints the same plan and does not send it.
+`agent-board sync status` prints the same plan and does not send it.
 
 ## File remote
 
 A file remote skips `acli` and `gh`. Use it to try the dialog before you connect Jira or GitHub.
 
 ```sh
-go run ./cmd/board sync init file remote-board.json
+go run ./cmd/agent-board sync init file remote-board.json
 ```
 
 `remote-board.json` is a snapshot:

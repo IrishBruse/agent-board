@@ -12,15 +12,13 @@ go run ./cmd/agent-board
 
 ### Board CLI
 
-The `board` command is the agent-oriented entry point. See [docs/cli.md](docs/cli.md) for the command reference, [docs/sync.md](docs/sync.md) for reviewing a remote push, and [docs/connectors/](docs/connectors/README.md) for Jira and GitHub.
+The same `agent-board` binary handles shell commands. See [docs/cli.md](docs/cli.md) for the command reference, [docs/sync.md](docs/sync.md) for reviewing a remote push, and [docs/connectors/](docs/connectors/README.md) for Jira and GitHub.
 
 ```sh
-go run ./cmd/board list
-go run ./cmd/board move SCRUM-8 "In Review"
-go run ./cmd/board skills get core
+go run ./cmd/agent-board list
+go run ./cmd/agent-board move SCRUM-8 "In Review"
+go run ./cmd/agent-board skills get core
 ```
-
-`go run ./cmd/agent-board list` forwards the same way when you pass subcommands to the desktop binary.
 
 When Agent Board is already running, the command is forwarded to its process and
 the board updates in place. Statuses are `To Do`, `In Progress`, `In Review`,

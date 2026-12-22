@@ -10,7 +10,7 @@ import (
 	"github.com/IrishBruse/agent-board/internal/board"
 )
 
-const cliName = "board"
+const cliName = "agent-board"
 
 // Usage reports that no command was given.
 func Usage() error {

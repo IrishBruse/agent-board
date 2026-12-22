@@ -32,11 +32,11 @@ Jira status names map to board columns as follows:
 | Done, Closed | Done |
 | Anything else | Same name as in Jira |
 
-After **Pull into board**, drag cards in the UI or use `board move` against `.agent-board/working.json`. The next **Push…** plan lists transitions, title edits, and new cards.
+After **Pull into board**, drag cards in the UI or use `agent-board move` against `.agent-board/working.json`. The next **Push…** plan lists transitions, title edits, and new cards.
 
 ## Push behavior
 
-Push runs only from the **Push…** dialog after you check **I reviewed this plan**. `board sync push` does not send anything.
+Push runs only from the **Push…** dialog after you check **I reviewed this plan**. `agent-board sync push` does not send anything.
 
 | Plan action | What runs |
 | --- | --- |
@@ -50,4 +50,4 @@ Your Jira workflow must expose status names that match the board column you drag
 
 ## Inspect from the CLI
 
-`board sync status` prints the same push plan and does not send it. Opening a card in the board can load details with `acli jira workitem view <key> --json`.
+`agent-board sync status` prints the same push plan and does not send it. Opening a card in the board can load details with `acli jira workitem view <key> --json`.
