@@ -89,6 +89,16 @@ def wait_text(text: str) -> None:
     ma_ok("wait", "--text", text)
 
 
+def snapshot_has(text: str) -> bool:
+    return text in ma_ok("snapshot")
+
+
+def open_board_project() -> None:
+    if snapshot_has("Open a project"):
+        click_label("agent-board")
+        wait_text("To Do")
+
+
 def screenshot(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     ma_ok("screenshot", str(path))
@@ -154,6 +164,7 @@ def main() -> None:
 
         try:
             wait_socket(sock, app, STARTUP_TIMEOUT)
+            open_board_project()
 
             screenshot(OUT_DIR / "board.png")
 
