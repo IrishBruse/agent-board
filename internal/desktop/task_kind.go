@@ -7,7 +7,6 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Task kinds follow OpenBoard's TaskKind icons (openboard linux/src/ui.rs, Glyph::Kind).
 type taskKind int
 
 const (

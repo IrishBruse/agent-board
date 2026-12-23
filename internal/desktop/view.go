@@ -312,9 +312,22 @@ func boardColumn(
 			}).Children(func() {
 				ui.Icon(plusIcon).Style(s.FontSize(16))
 			})
-			ui.ButtonBase().Label("Column menu").Style(columnIconButton).OnClick(func() {}).Children(func() {
-				ui.Icon(dotsIcon).Style(s.FontSize(16))
-			})
+			if column == board.Done {
+				ui.ButtonBase().Label("Done column menu").Style(columnIconButton).PopoverMenuButton(func(m *ui.Menu) {
+					m.Item("Archive all").Disabled(!hasUnarchivedDone(store)).OnClick(func() {
+						archiveUnarchivedDone(store)
+						allItems.Set(store.List())
+					})
+				}, ui.PopoverMenuButtonOptions{
+					Placement: ui.Placement{Align: s.End},
+				}).Children(func() {
+					ui.Icon(dotsIcon).Style(s.FontSize(16))
+				})
+			} else {
+				ui.ButtonBase().Label("Column menu").Style(columnIconButton).OnClick(func() {}).Children(func() {
+					ui.Icon(dotsIcon).Style(s.FontSize(16))
+				})
+			}
 		})
 		ui.ScrollView().Style(s.Grow(1)).Children(func() {
 			ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(10), s.PaddingTop(8))).Children(func() {
@@ -365,6 +378,23 @@ func card(item board.Item, openTicket func(board.Item)) {
 			}
 		})
 	})
+}
+
+func hasUnarchivedDone(store board.Store) bool {
+	for _, item := range store.List() {
+		if item.Status == board.Done && !item.Archived {
+			return true
+		}
+	}
+	return false
+}
+
+func archiveUnarchivedDone(store board.Store) {
+	for _, item := range store.List() {
+		if item.Status == board.Done && !item.Archived {
+			_ = store.SetArchived(item.Key, true)
+		}
+	}
 }
 
 func statusIcon(column board.Status) *ui.SVG {

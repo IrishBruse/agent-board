@@ -26,7 +26,7 @@ migrate-ui:
     go tool mygo migrate-ui .
 
 migrate-ui-write:
-    go tool mygo migrate-ui . -write
+    go tool mygo migrate-ui -write .
 
 # Production binary for screenshot capture (see scripts/update_screenshots.py).
 build-screenshot OUT="/tmp/agent-board-screenshots":

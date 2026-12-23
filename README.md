@@ -57,7 +57,7 @@ CLI parsing lives in `internal/command` and uses the same board store operations
 
 ## Design reference
 
-Toolbar, sidebar, and column icons are adapted from [OpenBoard](https://github.com/igorsyrbu/openboard) (MIT): the 16×16 line icons in [`linux/src/ui.rs`](https://github.com/igorsyrbu/openboard/blob/main/linux/src/ui.rs) and Phosphor fill paths in [`linux/src/icons.rs`](https://github.com/igorsyrbu/openboard/blob/main/linux/src/icons.rs).
+Layout and interaction patterns follow [OpenBoard](https://github.com/igorsyrbu/openboard). Icons use [Google Material Icons](https://fonts.google.com/icons) (Outlined).
 
 ## Contributing
 
